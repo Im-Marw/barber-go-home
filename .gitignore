@@ -1,6 +1,10 @@
 node_modules
-.env
 npm-debug.log*
+
+# Konfigurace s tajnými klíči — verzuje se jen .env.example.
+.env
+.env.*
+!.env.example
 
 # Nahrané soubory uživatelů — data, ne kód.
 public/uploads/
