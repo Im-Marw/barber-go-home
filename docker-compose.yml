@@ -1,0 +1,82 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./public/uploads:/app/public/uploads
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://postgres:postgres@db:5432/marketplace
+      SESSION_SECRET: ${SESSION_SECRET:-change-this-in-production}
+      SESSION_STORE: ${SESSION_STORE:-postgres}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-admin.testing@example.com}
+      NODE_ENV: development
+      DEV_TOOLS_ENABLED: ${DEV_TOOLS_ENABLED:-true}
+      DEV_MAIL_ALLOWED_DOMAINS: ${DEV_MAIL_ALLOWED_DOMAINS:-}
+      EMAIL_VERIFICATION_REQUIRED: ${EMAIL_VERIFICATION_REQUIRED:-false}
+      MAIL_ENABLED: ${MAIL_ENABLED:-true}
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_SECURE: ${MAIL_SECURE:-false}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASS: ${MAIL_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-Barber Go Home <noreply@barber-market.local>}
+      MAIL_UI_URL: ${MAIL_UI_URL:-http://localhost:8025}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      BOOKING_DEPOSIT_PERCENT: ${BOOKING_DEPOSIT_PERCENT:-100}
+      BOOKING_PAYMENT_EXPIRATION_MINUTES: ${BOOKING_PAYMENT_EXPIRATION_MINUTES:-30}
+      MARKET_REQUEST_TTL_DAYS: ${MARKET_REQUEST_TTL_DAYS:-14}
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    command: sh -c "node src/db/initDb.js && node src/server.js"
+    networks:
+      - barber_net
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: marketplace
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d marketplace"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - barber_net
+
+  mailpit:
+    image: axllent/mailpit:v1.22
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - barber_net
+
+volumes:
+  postgres_data:
+
+networks:
+  barber_net:
+    driver: bridge

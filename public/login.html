@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Přihlášení</title>
+    <script>document.documentElement.classList.add("js");</script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="auth-page" data-page="login">
+    <script>try{var __t=localStorage.getItem('barberMarket.theme');if(__t==='light')document.body.dataset.theme='light';}catch(e){}</script>
+    <header class="topbar">
+      <a href="/" class="brand login-brand">
+        <span class="login-brand-mark" aria-hidden="true">
+          <img src="/images/logo_icon_transparent.png" alt="" />
+        </span>
+        <span>Barber Go Home</span>
+      </a>
+      <nav class="nav-links" aria-label="Hlavní navigace">
+        <a href="/">Domů</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/search">Pokročilé vyhledávání</a>
+        <a href="/login">Přihlášení</a>
+        <a href="/register" class="button secondary">Registrace</a>
+      </nav>
+    </header>
+
+    <main class="auth-card login-auth-shell" id="login-auth-card">
+      <div class="login-auth-layout" id="login-default-layout">
+        <section class="login-auth-primary">
+          <div id="login-default-head">
+            <a href="/" class="back-link">← Zpět na hlavní stránku</a>
+            <h1>Přihlášení</h1>
+            <p class="login-auth-lead">Přihlaste se ke svému účtu a spravujte rezervace, objevujte špičkové barbary a exkluzivní nabídky.</p>
+          </div>
+
+          <div id="form-message" class="alert hidden"></div>
+
+          <form id="login-form" class="auth-form login-form-layout">
+            <label for="email">E-mail</label>
+            <div class="login-input-wrap">
+              <span class="login-input-icon login-icon-svg" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="presentation" focusable="false">
+                  <rect x="3.5" y="6" width="17" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="M5.5 8l6.5 5 6.5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <input id="email" name="email" type="email" required />
+            </div>
+
+            <label for="password">Heslo</label>
+            <div class="login-input-wrap">
+              <span class="login-input-icon login-icon-svg" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="presentation" focusable="false">
+                  <rect x="5.5" y="10" width="13" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="M8.5 10V8.4A3.6 3.6 0 0112 5a3.6 3.6 0 013.5 3.4V10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <input id="password" name="password" type="password" required />
+              <span class="login-input-trailing login-icon-svg" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="presentation" focusable="false">
+                  <path d="M2.8 12s3.5-5.5 9.2-5.5 9.2 5.5 9.2 5.5-3.5 5.5-9.2 5.5S2.8 12 2.8 12z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                  <circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                </svg>
+              </span>
+            </div>
+
+            <div class="login-form-meta">
+              <label class="login-remember-row" for="login-remember-device">
+                <input id="login-remember-device" type="checkbox" />
+                <span class="login-remember-check" aria-hidden="true">✓</span>
+                <span>Zapamatovat si mě</span>
+              </label>
+              <a href="/forgot-password" class="login-forgot-link">Zapomněli jste heslo?</a>
+            </div>
+
+            <button type="submit" class="button">Přihlásit se</button>
+
+            <div class="login-divider" aria-hidden="true"><span>Nebo</span></div>
+
+            <a href="/api/auth/google/start" class="button ghost login-google-button" id="login-google-button">
+              <span class="login-google-mark" aria-hidden="true">G</span>
+              <span>Pokračovat přes Google</span>
+            </a>
+          </form>
+
+          <div class="login-form-footer" id="login-register-hint">
+            <p class="muted login-register-copy">Nemáte ještě účet?</p>
+            <a href="/register" class="login-register-cta">Vytvořit účet</a>
+          </div>
+        </section>
+
+        <aside class="login-auth-aside" aria-label="Výhody používání Barber Go Home">
+          <div class="login-auth-aside-copy">
+            <div class="login-auth-crest" aria-hidden="true">
+              <img src="/images/logo_icon_transparent.png" alt="" />
+            </div>
+            <h2 class="login-auth-claim" aria-label="Váš čas, Váš styl, Naše péče">
+              <span>Váš&nbsp;čas</span>
+              <span>Váš&nbsp;styl</span>
+              <span>Naše&nbsp;péče</span>
+            </h2>
+            <p>Rezervujte si služby rychle, přehledně a s jistotou ověřených barberů na jednom místě.</p>
+          </div>
+
+          <div class="login-auth-benefits">
+            <article class="login-auth-benefit">
+              <div class="login-auth-benefit-icon" aria-hidden="true">
+                <img src="/images/calendar_icon_transparent.png" alt="" />
+              </div>
+              <div>
+                <h3>Rychlé rezervace</h3>
+                <p>Rezervujte kdykoliv během pár vteřin a mějte všechny termíny přehledně pohromadě.</p>
+              </div>
+            </article>
+
+            <article class="login-auth-benefit">
+              <div class="login-auth-benefit-icon" aria-hidden="true">
+                <img src="/images/verified_barber_icon_transparent.png" alt="" />
+              </div>
+              <div>
+                <h3>Ověření barbeři</h3>
+                <p>Spolupracujeme pouze s prověřenými profesionály s důrazem na kvalitu a zkušenost.</p>
+              </div>
+            </article>
+
+            <article class="login-auth-benefit">
+              <div class="login-auth-benefit-icon" aria-hidden="true">
+                <img src="/images/scissors_icon_transparent.png" alt="" />
+              </div>
+              <div>
+                <h3>Přehledné nabídky</h3>
+                <p>Objevujte služby, recenze a speciální nabídky na jednom místě bez zbytečného hledání.</p>
+              </div>
+            </article>
+          </div>
+        </aside>
+      </div>
+
+      <form id="login-2fa-form" class="auth-form auth-two-factor-form hidden">
+        <div class="two-factor-screen">
+          <div class="two-factor-screen-main">
+            <div class="two-factor-login-head">
+              <div class="two-factor-login-title-wrap">
+                <div class="two-factor-login-heading">
+                  <div class="two-factor-login-eyebrow-row">
+                    <p class="eyebrow">Dvoufaktorové ověření</p>
+                    <div class="two-factor-login-badge" aria-hidden="true">
+                      <span>🛡</span>
+                    </div>
+                  </div>
+                  <h2>Google Authenticator</h2>
+                  <p class="two-factor-login-copy">Zadejte 6místný kód z vaší autentizační aplikace pro dokončení přihlášení.</p>
+                </div>
+              </div>
+              <button type="button" class="button ghost two-factor-back-button" id="login-2fa-back">← Zpět</button>
+            </div>
+
+            <div class="two-factor-login-fields">
+              <label for="login-2fa-digit-1">Kód z aplikace</label>
+              <div class="two-factor-code-grid" role="group" aria-label="Šestimístný ověřovací kód">
+                <input id="login-2fa-digit-1" class="two-factor-code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" data-2fa-digit="0" aria-label="První číslice kódu" />
+                <input class="two-factor-code-input" type="text" inputmode="numeric" maxlength="1" data-2fa-digit="1" aria-label="Druhá číslice kódu" />
+                <input class="two-factor-code-input" type="text" inputmode="numeric" maxlength="1" data-2fa-digit="2" aria-label="Třetí číslice kódu" />
+                <input class="two-factor-code-input" type="text" inputmode="numeric" maxlength="1" data-2fa-digit="3" aria-label="Čtvrtá číslice kódu" />
+                <input class="two-factor-code-input" type="text" inputmode="numeric" maxlength="1" data-2fa-digit="4" aria-label="Pátá číslice kódu" />
+                <input class="two-factor-code-input" type="text" inputmode="numeric" maxlength="1" data-2fa-digit="5" aria-label="Šestá číslice kódu" />
+              </div>
+              <input id="login-2fa-token" name="token" type="hidden" pattern="[0-9]{6}" maxlength="6" required />
+            </div>
+
+            <div class="two-factor-helper-card">
+              <div class="two-factor-helper-icon" aria-hidden="true">
+                <img src="/images/google-authenticator-icon.png" alt="" />
+              </div>
+              <div>
+                <strong>Používáte Google Authenticator?</strong>
+                <p>Otevřete aplikaci a zadejte aktuální 6místný kód pro účet <em>Barber Go Home</em>.</p>
+              </div>
+            </div>
+
+            <label class="two-factor-trust-row" for="login-2fa-trust-device">
+              <input id="login-2fa-trust-device" name="trustDevice" type="checkbox" />
+              <span class="two-factor-trust-inline">
+                <span class="two-factor-trust-check" aria-hidden="true">✓</span>
+                <span class="two-factor-trust-copy">
+                  <strong class="two-factor-trust-title">Důvěřovat tomuto zařízení</strong>
+                  <small class="two-factor-trust-description">Na tomto zařízení už nebudeš zadávat kód znovu po dobu 30 dní.</small>
+                </span>
+              </span>
+            </label>
+
+            <div class="auth-form-actions two-factor-login-actions">
+              <button type="submit" class="button">
+                <span>Ověřit a pokračovat</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+
+            <p class="two-factor-login-footnote"><span aria-hidden="true">◔</span> Kód nefunguje? Zkontroluj čas v telefonu a zkus aktuální kód z aplikace znovu.</p>
+          </div>
+        </div>
+      </form>
+    </main>
+
+    <script src="/js/animations.js" defer></script>
+    <script src="/js/shared.js" defer></script>
+    <script src="/js/auth.js" defer></script>
+  </body>
+</html>

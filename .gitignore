@@ -1,0 +1,9 @@
+node_modules
+.env
+npm-debug.log*
+
+# Nahrané soubory uživatelů — data, ne kód.
+public/uploads/
+
+# Build výstupy Vite
+dist

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registrace</title>
+    <script>document.documentElement.classList.add("js");</script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="auth-page" data-page="register">
+    <script>try{var __t=localStorage.getItem('barberMarket.theme');if(__t==='light')document.body.dataset.theme='light';}catch(e){}</script>
+    <header class="topbar">
+      <a href="/" class="brand login-brand register-brand">
+        <span class="login-brand-mark register-brand-mark" aria-hidden="true">
+          <img src="/images/logo_icon_transparent.png" alt="" />
+        </span>
+        <span>Barber Go Home</span>
+      </a>
+      <nav class="nav-links" aria-label="Hlavní navigace">
+        <a href="/">Domů</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/search">Pokročilé vyhledávání</a>
+        <a href="/login">Přihlášení</a>
+        <a href="/register" class="button secondary">Registrace</a>
+      </nav>
+    </header>
+
+    <main class="register-shell">
+      <section class="auth-card register-card">
+        <a href="/login" class="back-link register-back-link">← Zpět na přihlášení</a>
+
+        <div class="register-head">
+          <div>
+            <h1>Registrace</h1>
+            <p class="register-lead">Vytvořte si účet a získejte přístup ke správě rezervací a dalším funkcím.</p>
+          </div>
+          <div class="register-head-crest" aria-hidden="true">
+            <img src="/images/logo_icon_transparent.png" alt="" />
+          </div>
+        </div>
+
+        <button type="button" class="link-button register-help-trigger register-inline-help" id="register-help-trigger">
+          Proč se registrovat?
+        </button>
+
+        <div id="form-message" class="alert hidden"></div>
+
+        <form id="register-form" class="auth-form register-form-layout">
+          <label for="name">Jméno</label>
+          <div class="register-input-wrap">
+            <span class="register-input-icon register-icon-svg" aria-hidden="true">
+              <svg viewBox="0 0 24 24" role="presentation" focusable="false">
+                <circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M5.5 18.2c1.7-3 4-4.5 6.5-4.5s4.8 1.5 6.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <input id="name" name="name" type="text" placeholder="Zadejte své jméno a příjmení" required />
+          </div>
+
+          <label for="email">E-mail</label>
+          <div class="register-input-wrap">
+            <span class="register-input-icon register-icon-svg" aria-hidden="true">
+              <svg viewBox="0 0 24 24" role="presentation" focusable="false">
+                <rect x="3.5" y="6" width="17" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M5.5 8l6.5 5 6.5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <input id="email" name="email" type="email" placeholder="Zadejte svůj e-mail" required />
+          </div>
+
+          <label for="password">Heslo</label>
+          <div class="register-input-wrap">
+            <span class="register-input-icon register-icon-svg" aria-hidden="true">
+              <svg viewBox="0 0 24 24" role="presentation" focusable="false">
+                <rect x="5.5" y="10" width="13" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M8.5 10V8.4A3.6 3.6 0 0112 5a3.6 3.6 0 013.5 3.4V10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <input id="password" name="password" type="password" placeholder="Vytvořte silné heslo" required />
+            <button type="button" class="register-input-toggle register-icon-svg" id="register-password-toggle" aria-label="Zobrazit nebo skrýt heslo">
+              <svg viewBox="0 0 24 24" role="presentation" focusable="false">
+                <path d="M3.2 3.2l17.6 17.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                <path d="M2.8 12s3.5-5.5 9.2-5.5c1.8 0 3.4.5 4.8 1.2 2.7 1.4 4.4 4.3 4.4 4.3s-3.5 5.5-9.2 5.5c-1.7 0-3.3-.5-4.6-1.1C4.6 15 2.8 12 2.8 12z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              </svg>
+            </button>
+          </div>
+          <p class="field-note register-field-note">Alespoň 8 znaků, včetně čísla a malého písmene.</p>
+
+          <label for="role">Typ účtu</label>
+          <div class="register-input-wrap register-select-wrap">
+            <span class="register-input-icon register-icon-svg" aria-hidden="true">
+              <svg viewBox="0 0 24 24" role="presentation" focusable="false">
+                <circle cx="9" cy="8" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M4.5 17.2c1.3-2.4 3-3.6 4.8-3.6s3.5 1.2 4.8 3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="16.8" cy="9.1" r="2.1" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M14.4 16.8c.8-1.7 2-2.5 3.5-2.5 1.2 0 2.2.5 3 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <select id="role" name="role" required>
+              <option value="poptavajici">Klient</option>
+              <option value="nabizejici">Barber</option>
+            </select>
+          </div>
+          <p class="field-note register-field-note">Vyberte, jak budete platformu využívat.</p>
+
+          <div id="provider-register-fields" class="hidden register-provider-fields">
+            <div class="alert register-provider-alert">
+              Po registraci uvidíš svůj profil a dashboard, ale veřejně se barber účet zobrazí až po schválení administrátorem.
+            </div>
+
+            <div class="register-provider-grid">
+              <div>
+                <label for="phone">Telefon</label>
+                <div class="register-input-wrap">
+                  <span class="register-input-icon register-icon-svg" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" role="presentation" focusable="false">
+                      <path d="M7.2 4.8h2.6l1.1 3.8-1.8 1.5a13.2 13.2 0 004.8 4.8l1.5-1.8 3.8 1.1v2.6c0 .7-.5 1.3-1.2 1.4-.6.1-1.1.1-1.6.1C9.8 19.3 4.7 14.2 4.7 7.8c0-.5 0-1 .1-1.6.1-.7.7-1.2 1.4-1.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <input id="phone" name="phone" type="text" placeholder="Zadejte telefon" />
+                </div>
+              </div>
+
+              <div>
+                <label for="city">Město</label>
+                <div class="register-input-wrap">
+                  <span class="register-input-icon register-icon-svg" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" role="presentation" focusable="false">
+                      <path d="M12 20s6-5.2 6-10a6 6 0 10-12 0c0 4.8 6 10 6 10z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                      <circle cx="12" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                    </svg>
+                  </span>
+                  <input id="city" name="city" type="text" placeholder="Zadejte město" />
+                </div>
+              </div>
+
+              <div>
+                <label for="travelKm">Dojezd v km</label>
+                <div class="register-input-wrap">
+                  <span class="register-input-icon register-icon-svg" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" role="presentation" focusable="false">
+                      <path d="M4.5 15.5h15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                      <path d="M15.8 12.2l3.7 3.3-3.7 3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <input id="travelKm" name="travelKm" type="number" min="0" step="1" placeholder="Např. 20" />
+                </div>
+              </div>
+
+              <div>
+                <label for="serviceArea">Oblast poskytování</label>
+                <div class="register-input-wrap">
+                  <span class="register-input-icon register-icon-svg" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" role="presentation" focusable="false">
+                      <path d="M12 20s6-5.2 6-10a6 6 0 10-12 0c0 4.8 6 10 6 10z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                      <path d="M9 10.2h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                  <input id="serviceArea" name="serviceArea" type="text" placeholder="Praha, Brno, střední Čechy..." />
+                </div>
+              </div>
+            </div>
+
+            <label for="bio">Bio</label>
+            <textarea id="bio" name="bio" rows="4" placeholder="Napište krátké představení své práce a stylu."></textarea>
+
+            <label for="register-profile-photo">Profilová fotka</label>
+            <input
+              id="register-profile-photo"
+              name="profilePhoto"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+            />
+            <p class="field-note register-field-note">Povoleno: JPG, PNG, WEBP. Maximálně 3 MB.</p>
+          </div>
+
+          <button type="submit" class="button register-submit">
+            <span>Vytvořit účet</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <p class="muted register-login-hint">Máte účet? <a href="/login">Přihlaste se</a>.</p>
+      </section>
+    </main>
+
+    <div class="register-popup hidden" id="register-popup" aria-hidden="true">
+      <div class="register-popup-backdrop" data-register-popup-close></div>
+      <section
+        class="register-popup-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="register-popup-title"
+        aria-describedby="register-popup-description"
+      >
+        <button type="button" class="register-popup-close" id="register-popup-close" aria-label="Zavřít okno">✕</button>
+        <p class="eyebrow">Výhody účtu</p>
+        <h2 id="register-popup-title">Registrace ti otevře celý Barber Go Home</h2>
+        <p id="register-popup-description" class="lead">
+          Účet ti zpřístupní rychlejší hledání, rezervace i vlastní profil — podle toho, jestli barber služby hledáš nebo nabízíš.
+        </p>
+        <div class="register-popup-grid">
+          <article class="register-popup-card">
+            <div class="register-popup-card-icon">👤</div>
+            <h3>Klient</h3>
+            <p>Uložíš si rezervace, můžeš hodnotit střihy a rychleji se vrátíš k barberům, které sis vybral.</p>
+          </article>
+          <article class="register-popup-card">
+            <div class="register-popup-card-icon">✂️</div>
+            <h3>Barber</h3>
+            <p>Vytvoříš si profil, přidáš barber nabídky, město a dojezd, a klienti tě snadněji najdou podle filtrů.</p>
+          </article>
+        </div>
+        <div class="register-popup-actions">
+          <button type="button" class="button" id="register-popup-confirm">Chci pokračovat</button>
+        </div>
+      </section>
+    </div>
+
+    <script src="/js/animations.js" defer></script>
+    <script src="/js/shared.js" defer></script>
+    <script src="/js/auth.js" defer></script>
+  </body>
+</html>

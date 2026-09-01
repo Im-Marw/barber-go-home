@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ověření e-mailu</title>
+    <script>document.documentElement.classList.add("js");</script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="auth-page" data-page="verify-email">
+    <script>try{var __t=localStorage.getItem('barberMarket.theme');if(__t==='light')document.body.dataset.theme='light';}catch(e){}</script>
+    <header class="topbar">
+      <a href="/" class="brand">Barber Go Home</a>
+      <nav class="nav-links" aria-label="Hlavní navigace">
+        <a href="/">Domů</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/search">Pokročilé vyhledávání</a>
+        <a href="/login">Přihlášení</a>
+        <a href="/register" class="button secondary">Registrace</a>
+      </nav>
+    </header>
+
+    <main class="auth-card">
+      <a href="/" class="back-link">Zpět na hlavní stránku</a>
+      <h1>Ověř svůj e-mail</h1>
+      <p class="muted" id="verify-email-copy">Načítám údaje o účtu...</p>
+      <div id="form-message" class="alert hidden"></div>
+
+      <form id="verify-email-form" class="auth-form">
+        <label for="verification-code">Ověřovací kód</label>
+        <input
+          id="verification-code"
+          name="code"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          placeholder="123456"
+          required
+        />
+        <p class="field-note">Kód platí 5 minut od doručení e-mailu.</p>
+
+        <button type="submit" class="button">Ověřit účet</button>
+      </form>
+
+      <div class="register-popup-actions">
+        <button type="button" class="button ghost" id="resend-verification-code">Poslat nový kód</button>
+        <button type="button" class="button ghost" id="verify-email-logout">Odhlásit se</button>
+      </div>
+    </main>
+
+    <script src="/js/animations.js" defer></script>
+    <script src="/js/shared.js" defer></script>
+    <script src="/js/auth.js" defer></script>
+  </body>
+</html>

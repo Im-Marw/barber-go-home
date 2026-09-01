@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nová rezervace</title>
+    <script>document.documentElement.classList.add("js");</script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-page="booking">
+    <script>try{var __t=localStorage.getItem('barberMarket.theme');if(__t==='light')document.body.dataset.theme='light';}catch(e){}</script>
+    <header class="topbar">
+      <a href="/" class="brand">Barber Go Home</a>
+      <nav class="nav-links" aria-label="Hlavní navigace">
+        <a href="/">Domů</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/search">Pokročilé vyhledávání</a>
+        <a href="/login">Přihlášení</a>
+        <a href="/register" class="button secondary">Registrace</a>
+      </nav>
+    </header>
+
+    <main class="hero">
+      <section class="hero-card">
+        <p class="eyebrow">Rezervace</p>
+        <h1>Dokončení rezervace termínu</h1>
+        <p class="lead">Vyber termín, doplň poznámku a odešli rezervaci Barberovi.</p>
+        <div id="booking-message" class="alert hidden"></div>
+        <div id="booking-repeat-summary" class="booking-summary-card booking-repeat-card hidden"></div>
+        <div id="booking-offer-summary" class="booking-summary-card">
+          <div class="skeleton" aria-hidden="true"></div>
+          <p class="muted">Načítání detailu nabídky...</p>
+        </div>
+
+        <form id="booking-form" class="auth-form hidden">
+          <fieldset class="date-time-fieldset search-date-time-fieldset">
+            <legend>Termín</legend>
+            <div class="date-time-grid">
+              <div class="date-time-field">
+                <label for="booking-date">Datum</label>
+                <input
+                  id="booking-date"
+                  class="premium-datetime-input"
+                  name="bookingDate"
+                  type="text"
+                  placeholder="Vyber datum"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+              <div class="date-time-field">
+                <label for="booking-time">Čas</label>
+                <input
+                  id="booking-time"
+                  name="bookingTime"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="Např. 14:30"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+            </div>
+            <p class="field-note">Můžeš vybrat čas ze seznamu nebo ho ručně napsat ve formátu HH:MM.</p>
+          </fieldset>
+
+          <div>
+            <label>Doporučené sloty</label>
+            <div id="booking-slots" class="stack-list">
+              <p class="muted">Po načtení nabídky zobrazíme nejbližší volné termíny.</p>
+            </div>
+          </div>
+
+          <label for="booking-note">Poznámka</label>
+          <textarea id="booking-note" name="note" rows="4" placeholder="Krátká zpráva pro barbera"></textarea>
+
+          <div class="inline-actions">
+            <button type="submit" class="button">Odeslat rezervaci</button>
+            <a id="booking-offer-link" href="/search" class="button ghost">Zpět na nabídku</a>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/cs.js"></script>
+    <script src="/js/animations.js" defer></script>
+    <script src="/js/shared.js" defer></script>
+    <script src="/js/booking.js" defer></script>
+  </body>
+</html>

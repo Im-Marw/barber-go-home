@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profil</title>
+    <script>document.documentElement.classList.add("js");</script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-page="profile">
+    <script>try{var __t=localStorage.getItem('barberMarket.theme');if(__t==='light')document.body.dataset.theme='light';}catch(e){}</script>
+    <header class="topbar">
+      <a href="/" class="brand">Barber Go Home</a>
+      <nav class="nav-links" aria-label="Hlavní navigace">
+        <a href="/">Domů</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/search">Pokročilé vyhledávání</a>
+        <a href="/login">Přihlášení</a>
+        <a href="/register" class="button secondary">Registrace</a>
+      </nav>
+    </header>
+
+    <main class="dashboard profile-dashboard-shell">
+      <aside class="dashboard-card profile-sidebar-card">
+        <div class="profile-sidebar-brand" aria-label="Barber Go Home">
+          <span class="profile-sidebar-brand-line">Barber</span>
+          <span class="profile-sidebar-brand-line profile-sidebar-brand-line-accent">Go Home</span>
+        </div>
+
+        <nav class="profile-sidebar-nav" role="tablist" aria-label="Sekce profilu">
+          <button
+            class="tab-button profile-sidebar-link"
+            id="dashboard-tab-overview"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-dashboard-tab="overview"
+          >
+            <span class="profile-sidebar-link-icon" aria-hidden="true">
+              <img src="/images/profile-dashboard-assets-REAL-transparent/home.png" alt="" />
+            </span>
+            <span class="profile-sidebar-link-label">Přehled</span>
+          </button>
+
+          <button
+            class="tab-button profile-sidebar-link"
+            id="dashboard-tab-statistics"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-dashboard-tab="statistics"
+            data-dashboard-scope="provider"
+          >
+            <span class="profile-sidebar-link-icon" aria-hidden="true">
+              <img src="/images/profile-dashboard-assets-REAL-transparent/stats.png" alt="" />
+            </span>
+            <span class="profile-sidebar-link-label">Statistiky</span>
+          </button>
+
+          <button
+            class="tab-button profile-sidebar-link"
+            id="dashboard-tab-credits"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-dashboard-tab="credits"
+          >
+            <span class="profile-sidebar-link-icon" aria-hidden="true">
+              <img src="/images/profile-dashboard-assets-REAL-transparent/wallet_credits.png" alt="" />
+            </span>
+            <span class="profile-sidebar-link-label">Platby a kredity</span>
+          </button>
+
+          <button
+            class="tab-button profile-sidebar-link"
+            id="dashboard-tab-checklist"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-dashboard-tab="checklist"
+          >
+            <span class="profile-sidebar-link-icon" aria-hidden="true">
+              <img src="/images/profile-dashboard-assets-REAL-transparent/checklist_check.png" alt="" />
+            </span>
+            <span class="profile-sidebar-link-label">Checklist profilu</span>
+          </button>
+
+          <button
+            class="tab-button profile-sidebar-link"
+            id="dashboard-tab-items"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-dashboard-tab="my-items"
+          >
+            <span class="profile-sidebar-link-icon" aria-hidden="true">
+              <img src="/images/profile-dashboard-assets-REAL-transparent/items_bag.png" alt="" />
+            </span>
+            <span class="profile-sidebar-link-label">Moje položky</span>
+          </button>
+
+          <button
+            class="tab-button profile-sidebar-link"
+            id="dashboard-tab-reviews"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-dashboard-tab="reviews"
+            data-dashboard-scope="provider"
+          >
+            <span class="profile-sidebar-link-icon" aria-hidden="true">
+              <img src="/images/profile-dashboard-assets-REAL-transparent/reviews_star.png" alt="" />
+            </span>
+            <span class="profile-sidebar-link-label">Recenze na mě</span>
+            <span class="profile-sidebar-badge hidden" id="dashboard-tab-reviews-badge"></span>
+          </button>
+
+          <button
+            class="tab-button profile-sidebar-link"
+            id="dashboard-tab-bookings"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-dashboard-tab="bookings"
+          >
+            <span class="profile-sidebar-link-icon" aria-hidden="true">
+              <img src="/images/profile-dashboard-assets-REAL-transparent/calendar.png" alt="" />
+            </span>
+            <span class="profile-sidebar-link-label" id="dashboard-tab-bookings-label">Rezervace</span>
+            <span class="profile-sidebar-badge hidden" id="dashboard-tab-bookings-badge"></span>
+          </button>
+
+          <button
+            class="tab-button profile-sidebar-link"
+            id="dashboard-tab-conversations"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-dashboard-tab="conversations"
+          >
+            <span class="profile-sidebar-link-icon" aria-hidden="true">
+              <img src="/images/profile-dashboard-assets-REAL-transparent/chat.png" alt="" />
+            </span>
+            <span class="profile-sidebar-link-label">Konverzace</span>
+            <span class="profile-sidebar-badge hidden" id="dashboard-tab-conversations-badge"></span>
+          </button>
+
+          <button
+            class="tab-button profile-sidebar-link"
+            id="dashboard-tab-profile"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-dashboard-tab="profile"
+          >
+            <span class="profile-sidebar-link-icon" aria-hidden="true">
+              <img src="/images/profile-dashboard-assets-REAL-transparent/user_profile.png" alt="" />
+            </span>
+            <span class="profile-sidebar-link-label">Profil</span>
+          </button>
+
+          <button
+            class="tab-button profile-sidebar-link"
+            id="dashboard-tab-create"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-dashboard-tab="create"
+          >
+            <span class="profile-sidebar-link-icon" aria-hidden="true">
+              <img src="/images/profile-dashboard-assets-REAL-transparent/new_offer_plus.png" alt="" />
+            </span>
+            <span class="profile-sidebar-link-label" id="dashboard-tab-create-label">Nová položka</span>
+          </button>
+        </nav>
+
+        <button type="button" class="button ghost profile-sidebar-logout" id="dashboard-logout-button">
+          Odhlásit se
+        </button>
+      </aside>
+
+      <section class="profile-dashboard-main">
+        <section class="dashboard-card profile-dashboard-hero">
+          <div class="profile-dashboard-hero-main">
+            <div id="dashboard-hero-avatar" class="profile-dashboard-avatar" aria-hidden="true">
+              <span class="profile-dashboard-avatar-initial">B</span>
+            </div>
+
+            <div class="profile-dashboard-hero-copy">
+              <p class="eyebrow" id="dashboard-hero-kicker">Osobní dashboard</p>
+              <h1 id="dashboard-title">Načítání...</h1>
+              <p id="dashboard-role" class="lead"></p>
+
+              <div class="profile-dashboard-hero-chips">
+                <span class="profile-dashboard-chip" id="dashboard-hero-role-badge">Účet</span>
+                <span class="profile-dashboard-chip" id="dashboard-hero-activity-badge">Načítáme aktivitu</span>
+                <span class="profile-dashboard-chip" id="dashboard-hero-support-badge">Načítáme přehled</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-dashboard-hero-side">
+            <div class="profile-dashboard-hero-emblem" aria-hidden="true">
+              <img src="/images/profile-dashboard-assets-REAL-transparent/verified_shield.png" alt="" />
+            </div>
+
+            <div class="profile-dashboard-completion-card">
+              <div class="profile-dashboard-completion-ring" id="dashboard-completion-ring">
+                <span id="dashboard-completion-value">0%</span>
+              </div>
+
+              <div class="profile-dashboard-completion-copy">
+                <h2 id="dashboard-completion-title">Profil se připravuje</h2>
+                <p id="dashboard-completion-text">
+                  Načítáme tvoje data a připravujeme přehled aktivit.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div id="dashboard-message" class="alert hidden" aria-live="polite"></div>
+        </section>
+
+      <section class="dashboard-panel" data-dashboard-panel="overview">
+        <div class="dashboard-grid">
+          <article class="info-card" id="overview-quick-stats">
+            <h2>Přehled</h2>
+            <div id="overview-stats" class="stats-kpi-grid"></div>
+          </article>
+
+          <article class="info-card hidden" id="overview-unread-messages">
+            <div class="section-head">
+              <p class="eyebrow">DMS</p>
+              <h2>Nové zprávy</h2>
+            </div>
+            <div id="overview-messages-preview" class="stack-list"></div>
+            <a href="#" class="button small" onclick="document.querySelector('[data-dashboard-tab=conversations]').click(); return false;">Otevřít všechny konverzace</a>
+          </article>
+
+          <article class="info-card hidden" id="overview-pending-bookings">
+            <div class="section-head">
+              <p class="eyebrow">Rezervace</p>
+              <h2>Nové rezervace</h2>
+            </div>
+            <div id="overview-bookings-preview" class="stack-list"></div>
+            <a href="#" class="button small" onclick="document.querySelector('[data-dashboard-tab=bookings]').click(); return false;">Otevřít všechny rezervace</a>
+          </article>
+
+          <article class="info-card hidden" id="overview-my-bookings">
+            <div class="section-head">
+              <p class="eyebrow">Moje rezervace</p>
+              <h2>Nejnovější stav</h2>
+            </div>
+            <div id="overview-my-bookings-preview" class="stack-list"></div>
+            <a href="#" class="button small" onclick="document.querySelector('[data-dashboard-tab=bookings]').click(); return false;">Otevřít moje rezervace</a>
+          </article>
+
+          <article class="info-card hidden" id="overview-saved-items">
+            <div class="section-head">
+              <p class="eyebrow">Uloženo</p>
+              <h2>Oblíbení a nabídky</h2>
+            </div>
+            <div id="overview-saved-items-preview" class="stack-list"></div>
+            <a href="#" class="button small" onclick="document.querySelector('[data-dashboard-tab=my-items]').click(); return false;">Otevřít uložené položky</a>
+          </article>
+
+          <article class="info-card hidden" id="overview-new-reviews">
+            <div class="section-head">
+              <p class="eyebrow">Recenze</p>
+              <h2>Nové recenze</h2>
+            </div>
+            <div id="overview-reviews-preview" class="stack-list"></div>
+            <a href="#" class="button small" onclick="document.querySelector('[data-dashboard-tab=reviews]').click(); return false;">Otevřít všechny recenze</a>
+          </article>
+
+          <article class="info-card hidden" id="provider-verification-card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Schválení barbera</p>
+                <h2>Ověření profilu</h2>
+              </div>
+            </div>
+            <div id="provider-verification-status" class="stack-list"></div>
+            <form id="provider-verification-form" class="auth-form hidden">
+              <label for="verification-method">Způsob ověření</label>
+              <select id="verification-method" name="verificationMethod" required>
+                <option value="ico">IČO</option>
+                <option value="certificate">Certifikát z barber kurzu</option>
+                <option value="school">Vyučení kadeřník / kadeřnice</option>
+              </select>
+
+              <div id="verification-ico-fields">
+                <label for="verification-company-id">IČO</label>
+                <input id="verification-company-id" name="companyIdNumber" type="text" inputmode="numeric" placeholder="12345678" />
+              </div>
+
+              <div id="verification-document-fields" class="hidden">
+                <label for="verification-document">Doklad</label>
+                <input
+                  id="verification-document"
+                  name="verificationDocument"
+                  type="file"
+                  accept="application/pdf,image/png,image/jpeg,image/webp"
+                />
+                <p class="field-note">Povoleno: PDF, JPG, PNG, WEBP. Maximálně 5 MB.</p>
+              </div>
+
+              <div id="verification-intro-video-fields">
+                <label for="verification-intro-video">Krátké představovací video</label>
+                <input
+                  id="verification-intro-video"
+                  name="verificationIntroVideo"
+                  type="file"
+                  accept="video/mp4,video/webm,video/quicktime"
+                  required
+                />
+                <p class="field-note">Povinné pro schválení. Povoleno: MP4, WEBM, MOV. Maximálně 25 MB.</p>
+                <div id="verification-intro-video-preview" class="stack-list"></div>
+              </div>
+
+              <label for="verification-note">Poznámka pro admina</label>
+              <textarea id="verification-note" name="verificationNote" rows="3" placeholder="Krátké upřesnění k žádosti"></textarea>
+
+              <button type="submit" class="button">Požádat o ověření</button>
+            </form>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-panel hidden" data-dashboard-panel="statistics">
+        <div class="dashboard-grid">
+          <article class="info-card" id="provider-analytics-card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Statistiky</p>
+                <h2>Výkon nabídek</h2>
+              </div>
+              <div class="stats-period-picker" role="group" aria-label="Časové období">
+                <button type="button" class="stats-period-btn" data-days="1">Dnes</button>
+                <button type="button" class="stats-period-btn" data-days="7">7 dní</button>
+                <button type="button" class="stats-period-btn" data-days="14">14 dní</button>
+                <button type="button" class="stats-period-btn is-active" data-days="30">Měsíc</button>
+              </div>
+            </div>
+            <div id="provider-stats-kpis" class="stats-kpi-grid"></div>
+            <div class="stats-layout">
+              <section class="stats-panel">
+                <h3 id="provider-stats-chart-label">Views za 30 dní</h3>
+                <div id="provider-stats-chart" class="stats-chart"></div>
+              </section>
+              <section class="stats-panel">
+                <h3>Top nabídky</h3>
+                <div id="provider-stats-offers" class="stack-list"></div>
+              </section>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-panel hidden" data-dashboard-panel="credits">
+        <div class="dashboard-grid">
+          <article class="info-card" id="provider-credits-card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Finance</p>
+                <h2 id="billing-overview-title">Platební přehled</h2>
+              </div>
+            </div>
+            <div id="provider-credits-summary" class="stack-list"></div>
+          </article>
+
+          <article class="info-card" id="billing-history-card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Historie</p>
+                <h2 id="billing-history-title">Pohyby a rezervace</h2>
+              </div>
+            </div>
+            <div id="billing-history-list" class="stack-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-panel hidden" data-dashboard-panel="checklist">
+        <div class="dashboard-grid">
+          <article class="info-card" id="onboarding-card">
+            <h2 id="onboarding-title">Checklist profilu</h2>
+            <p id="onboarding-description" class="muted">Silný profil se lépe porovnává ve výsledcích a působí důvěryhodněji.</p>
+            <div id="onboarding-complete" class="alert success hidden" aria-live="polite">
+              Tvůj účet je kompletní. Profil je připravený a může působit důvěryhodněji ve výsledcích.
+            </div>
+            <div id="onboarding-list" class="onboarding-checklist"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-panel hidden" data-dashboard-panel="my-items">
+        <div class="dashboard-grid">
+          <article class="info-card">
+            <h2>Moje položky</h2>
+            <div id="my-items" class="stack-list">
+              <div class="skeleton" aria-hidden="true"></div>
+            </div>
+          </article>
+
+          <article class="info-card hidden" id="favorite-providers-card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Oblíbení barbeři</p>
+                <h2>Profily k návratu</h2>
+              </div>
+            </div>
+            <div id="favorite-providers-list" class="stack-list"></div>
+          </article>
+
+          <article class="info-card hidden" id="saved-offers-card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Uložené nabídky</p>
+                <h2>Služby na později</h2>
+              </div>
+            </div>
+            <div id="saved-offers-list" class="stack-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-panel hidden" data-dashboard-panel="reviews">
+        <div class="dashboard-grid">
+          <article class="info-card" id="provider-reviews-card">
+            <h2>Recenze na mě</h2>
+            <div id="provider-reviews-list" class="stack-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-panel hidden" data-dashboard-panel="bookings">
+        <div class="dashboard-grid">
+          <article class="info-card hidden" id="client-bookings-card">
+            <h2>Moje rezervace</h2>
+            <div class="booking-filter-bar" id="client-bookings-filters" role="group" aria-label="Filtrovat moje rezervace">
+              <button type="button" class="filter-chip is-active" data-booking-filter="all" data-booking-filter-scope="client">Vše</button>
+              <button type="button" class="filter-chip" data-booking-filter="pending" data-booking-filter-scope="client">Čeká na potvrzení</button>
+              <button type="button" class="filter-chip" data-booking-filter="requires_payment" data-booking-filter-scope="client">Čeká na platbu</button>
+              <button type="button" class="filter-chip" data-booking-filter="paid" data-booking-filter-scope="client">Zaplaceno</button>
+              <button type="button" class="filter-chip" data-booking-filter="completed" data-booking-filter-scope="client">Dokončeno</button>
+            </div>
+            <div id="client-bookings-list" class="stack-list"></div>
+          </article>
+
+          <article class="info-card" id="provider-bookings-card">
+            <h2>Příchozí rezervace</h2>
+            <div class="booking-filter-bar" id="provider-bookings-filters" role="group" aria-label="Filtrovat příchozí rezervace">
+              <button type="button" class="filter-chip is-active" data-booking-filter="all" data-booking-filter-scope="provider">Vše</button>
+              <button type="button" class="filter-chip" data-booking-filter="pending" data-booking-filter-scope="provider">Čeká na potvrzení</button>
+              <button type="button" class="filter-chip" data-booking-filter="requires_payment" data-booking-filter-scope="provider">Čeká na platbu</button>
+              <button type="button" class="filter-chip" data-booking-filter="paid" data-booking-filter-scope="provider">Zaplaceno</button>
+              <button type="button" class="filter-chip" data-booking-filter="completed" data-booking-filter-scope="provider">Dokončeno</button>
+            </div>
+            <div id="provider-bookings-list" class="stack-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-panel hidden" data-dashboard-panel="conversations">
+        <div class="dashboard-grid">
+          <article class="info-card" id="messages-card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">DMS</p>
+                <h2>Konverzace</h2>
+              </div>
+              <div id="messages-summary" class="card-meta-row hidden">
+                <span id="messages-unread-pill" class="meta-pill is-success">0 nových zpráv</span>
+              </div>
+            </div>
+            <div class="messages-layout">
+              <aside class="messages-sidebar">
+                <div class="messages-sidebar-head">
+                  <h3>Konverzace</h3>
+                  <p class="muted">Celá historie mezi klientem a barberem</p>
+                </div>
+                <div id="conversations-list" class="stack-list"></div>
+              </aside>
+              <section id="conversation-thread" class="conversation-thread">
+                <div class="conversation-thread-head">
+                  <div class="conversation-thread-headline">
+                    <h3 id="conversation-title">Konverzace</h3>
+                    <p id="conversation-meta" class="muted">Vyber konverzaci vlevo a historie zůstane otevřená tady.</p>
+                  </div>
+                  <a id="conversation-booking-link" href="#" class="button small ghost hidden">Otevřít rezervaci</a>
+                </div>
+                <div id="conversation-empty-state" class="conversation-empty-state">
+                  <div class="conversation-empty-card">
+                    <p class="eyebrow">DMS</p>
+                    <h3>Vyber konverzaci vlevo</h3>
+                    <p class="muted">Jakmile otevřeš chat z rezervace, uvidíš tady celou historii zpráv mezi klientem a barberem.</p>
+                  </div>
+                </div>
+                <div id="conversation-messages" class="conversation-messages"></div>
+                <form id="conversation-form" class="auth-form conversation-composer">
+                  <label for="conversation-input">Nová zpráva</label>
+                  <textarea id="conversation-input" name="body" rows="3" maxlength="2000" placeholder="Napiš klientovi nebo barberovi zprávu"></textarea>
+                  <div class="conversation-composer-actions">
+                    <div class="conversation-upload-wrap">
+                      <label for="conversation-image">Fotka do chatu</label>
+                      <input id="conversation-image" name="image" type="file" accept="image/png,image/jpeg,image/webp" />
+                      <p class="field-note">Volitelné. JPG, PNG, WEBP do 5 MB.</p>
+                    </div>
+                    <button type="submit" class="button">Odeslat zprávu</button>
+                  </div>
+                  <div id="conversation-image-preview" class="conversation-image-preview hidden"></div>
+                </form>
+              </section>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-panel hidden" data-dashboard-panel="profile">
+        <div class="dashboard-grid">
+          <article class="info-card" id="security-card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Zabezpečení</p>
+                <h2>TOTP autentikátor</h2>
+              </div>
+            </div>
+            <div id="two-factor-status" class="stack-list"></div>
+            <div id="trust-status" class="stack-list"></div>
+            <form id="phone-verification-request-form" class="auth-form hidden">
+              <p class="muted" id="phone-verification-copy">Nejdřív si ulož telefon do profilu. Pak ti připravíme ověřovací kód.</p>
+              <button type="submit" class="button" id="phone-verification-request-button">Ověřit telefon</button>
+            </form>
+            <form id="phone-verification-confirm-form" class="auth-form hidden">
+              <label for="phone-verification-code">Kód pro ověření telefonu</label>
+              <input id="phone-verification-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" />
+              <p class="field-note hidden" id="phone-verification-debug-note"></p>
+              <button type="submit" class="button">Potvrdit telefon</button>
+            </form>
+            <div id="two-factor-setup-box" class="two-factor-setup-box hidden">
+              <img id="two-factor-qr" class="two-factor-qr hidden" alt="QR kód pro TOTP autentikátor" />
+              <div class="stack-list">
+                <p class="muted">Naskenuj QR kód v Google Authenticatoru, 1Passwordu, Microsoft Authenticatoru nebo podobné aplikaci.</p>
+                <label for="two-factor-secret">Ruční tajný klíč</label>
+                <input id="two-factor-secret" type="text" readonly />
+              </div>
+            </div>
+            <form id="two-factor-enable-form" class="auth-form hidden">
+              <label for="two-factor-enable-token">Potvrzovací kód z aplikace</label>
+              <input id="two-factor-enable-token" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" />
+              <div class="auth-form-actions">
+                <button type="button" class="button" id="two-factor-start-button">Zapnout 2FA</button>
+                <button type="submit" class="button hidden" id="two-factor-confirm-button">Potvrdit zapnutí</button>
+              </div>
+            </form>
+            <form id="two-factor-disable-form" class="auth-form hidden">
+              <label for="two-factor-disable-token">Aktuální kód z autentikátoru</label>
+              <input id="two-factor-disable-token" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" />
+              <label for="two-factor-disable-password">Aktuální heslo</label>
+              <input id="two-factor-disable-password" name="password" type="password" autocomplete="current-password" />
+              <button type="submit" class="button ghost">Vypnout 2FA</button>
+            </form>
+          </article>
+
+          <article class="info-card hidden" id="provider-profile-card">
+            <h2>Profil barbera</h2>            <form id="provider-profile-form" class="auth-form">
+              <label for="provider-phone">Telefon</label>
+              <input id="provider-phone" name="phone" type="text" autocomplete="tel" />
+
+              <label for="provider-photo">Profilová fotka</label>
+              <input id="provider-photo" name="profilePhoto" type="file" accept="image/png,image/jpeg,image/webp" />
+              <p class="field-note">Povoleno: JPG, PNG, WEBP. Maximálně 3 MB.</p>
+              <input id="provider-photo-url" name="profilePhotoUrl" type="hidden" />
+              <div id="provider-photo-preview" class="profile-photo-preview stack-list"></div>
+
+              <label for="provider-city">Město</label>
+              <input id="provider-city" name="city" type="text" autocomplete="address-level2" />
+
+              <label for="provider-bio">Bio</label>
+              <textarea id="provider-bio" name="bio" rows="4"></textarea>
+
+              <label for="provider-service-area">Oblast poskytování</label>
+              <input id="provider-service-area" name="serviceArea" type="text" />
+
+              <label for="provider-travel-km">Dojezd v km</label>
+              <input id="provider-travel-km" name="travelKm" type="number" min="0" step="1" />
+
+              <label for="provider-cancellation-policy">Storno pravidla</label>
+              <textarea id="provider-cancellation-policy" name="cancellationPolicy" rows="3" placeholder="Např. zrušení zdarma 24 h předem"></textarea>
+
+              <div class="inline-checks">
+                <label class="check-row">
+                  <input id="provider-accepts-phone-contact" name="acceptsPhoneContact" type="checkbox" />
+                  <span>Povolit kontakt telefonem po rezervaci</span>
+                </label>
+                <label class="check-row">
+                  <input id="provider-accepts-email-contact" name="acceptsEmailContact" type="checkbox" />
+                  <span>Povolit kontakt e-mailem po rezervaci</span>
+                </label>
+              </div>
+
+              <div class="three-col-grid">
+                <div>
+                  <label for="provider-slot-duration">Délka slotu v minutách</label>
+                  <input id="provider-slot-duration" name="slotDurationMinutes" type="number" min="15" step="15" value="60" />
+                </div>
+                <div>
+                  <label for="provider-buffer-minutes">Pauza mezi sloty</label>
+                  <input id="provider-buffer-minutes" name="bufferMinutes" type="number" min="0" step="5" value="0" />
+                </div>
+                <div>
+                  <label for="provider-minimum-notice-hours">Min. předstih v hodinách</label>
+                  <input id="provider-minimum-notice-hours" name="minimumNoticeHours" type="number" min="0" step="1" value="2" />
+                </div>
+              </div>
+
+              <fieldset class="date-time-fieldset">
+                <legend>Týdenní dostupnost</legend>
+                <div id="provider-weekly-availability" class="stack-list"></div>
+              </fieldset>
+
+              <fieldset class="date-time-fieldset">
+                <legend>Blokace času</legend>
+                <div class="date-time-grid">
+                  <div class="date-time-field">
+                    <label for="provider-block-start">Od</label>
+                    <input id="provider-block-start" name="blockStart" type="datetime-local" />
+                  </div>
+                  <div class="date-time-field">
+                    <label for="provider-block-end">Do</label>
+                    <input id="provider-block-end" name="blockEnd" type="datetime-local" />
+                  </div>
+                </div>
+                <label for="provider-block-reason">Důvod blokace</label>
+                <input id="provider-block-reason" name="blockReason" type="text" placeholder="Např. dovolená nebo školení" />
+                <button type="button" class="button small ghost" id="provider-add-block-range">Přidat blokaci</button>
+                <div id="provider-blocked-ranges" class="stack-list"></div>
+              </fieldset>
+
+              <button type="submit" class="button">Uložit profil</button>
+            </form>
+          </article>
+
+          <article class="info-card hidden" id="client-profile-card">
+            <h2>Můj profil</h2>
+            <form id="client-profile-form" class="auth-form">
+              <label for="client-phone">Telefon</label>
+              <input id="client-phone" name="phone" type="text" autocomplete="tel" />
+
+              <label for="client-photo">Profilová fotka</label>
+              <input id="client-photo" name="clientPhoto" type="file" accept="image/png,image/jpeg,image/webp" />
+              <p class="field-note">Povoleno: JPG, PNG, WEBP. Maximálně 3 MB.</p>
+              <input id="client-photo-url" name="clientPhotoUrl" type="hidden" />
+              <div id="client-photo-preview" class="profile-photo-preview stack-list"></div>
+
+              <label for="client-city">Město</label>
+              <input id="client-city" name="city" type="text" autocomplete="address-level2" />
+
+              <label for="client-bio">O mně</label>
+              <textarea id="client-bio" name="bio" rows="4"></textarea>
+
+              <button type="submit" class="button">Uložit profil</button>
+            </form>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-panel hidden" data-dashboard-panel="create">
+        <div class="dashboard-grid">
+          <article class="info-card" id="market-create-card">
+            <h2 id="form-title">Nová položka</h2>
+            <form id="market-form" class="auth-form">
+              <label for="market-title">Nadpis</label>
+              <input id="market-title" name="title" type="text" required />
+
+              <label for="market-description">Popis</label>
+              <textarea id="market-description" name="description" rows="5" required></textarea>
+
+              <label for="market-meta" id="market-meta-label">Rozpočet</label>
+              <input id="market-meta" name="meta" type="text" placeholder="např. 850 Kč" />
+
+              <div id="offer-extra-fields" class="hidden">
+                <label for="market-service-category">Kategorie služby</label>
+                <select id="market-service-category" name="serviceCategory">
+                  <option value="haircut">Střih</option>
+                  <option value="beard">Vousy</option>
+                  <option value="combo">Kombo</option>
+                  <option value="kids">Dětský střih</option>
+                  <option value="styling">Styling / event</option>
+                  <option value="travel">Výjezd</option>
+                </select>
+
+                <label for="market-duration-minutes">Délka služby v minutách</label>
+                <input id="market-duration-minutes" name="durationMinutes" type="number" min="15" step="5" placeholder="Např. 60" />
+
+                <label for="market-price-details">Detail ceny</label>
+                <textarea id="market-price-details" name="priceDetails" rows="3" placeholder="Např. střih 700 Kč, střih + vousy 950 Kč, příplatek za výjezd 200 Kč"></textarea>
+
+                <label for="market-client-type">Typ klienta</label>
+                <select id="market-client-type" name="clientType">
+                  <option value="male">Pro muže</option>
+                  <option value="female">Pro ženy</option>
+                  <option value="both">Pro oba</option>
+                </select>
+
+                <fieldset class="date-time-fieldset">
+                  <legend>Dostupné od</legend>
+                  <div class="date-time-grid">
+                    <div class="date-time-field">
+                      <label for="market-available-date">Datum</label>
+                      <input
+                        id="market-available-date"
+                        class="premium-datetime-input"
+                        name="availableDate"
+                        type="text"
+                        placeholder="Vyber datum"
+                        autocomplete="off"
+                      />
+                    </div>
+                    <div class="date-time-field">
+                      <label for="market-available-time">Čas</label>
+                      <input
+                        id="market-available-time"
+                        name="availableTime"
+                        type="text"
+                        inputmode="numeric"
+                        placeholder="Např. 14:30"
+                        autocomplete="off"
+                      />
+                    </div>
+                  </div>
+                  <p class="field-note">Můžeš vybrat čas ze seznamu nebo ho ručně napsat ve formátu HH:MM.</p>
+                </fieldset>
+
+                <label for="market-city">Město barber služby</label>
+                <input id="market-city" name="city" type="text" />
+
+                <label for="offer-media">Fotky a video nabídky</label>
+                <input id="offer-media" name="offerMedia" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime,.mov" multiple />
+                <p class="field-note">Můžeš přidat až 6 souborů. Obrázky do 5 MB, jedno video do 50 MB.</p>
+                <div id="offer-media-preview" class="offer-media-preview stack-list"></div>
+              </div>
+
+              <div class="inline-actions">
+                <button type="submit" class="button" id="market-submit-button">Uložit</button>
+                <button type="button" class="button ghost hidden" id="market-cancel-edit-button">Zrušit úpravy</button>
+              </div>
+            </form>
+          </article>
+        </div>
+      </section>
+      </section>
+
+    </main>
+
+    <div class="register-popup hidden" id="payment-summary-popup" aria-hidden="true">
+      <div class="register-popup-backdrop" data-payment-summary-close></div>
+      <section
+        class="register-popup-panel payment-summary-popup-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="payment-summary-title"
+        aria-describedby="payment-summary-description"
+      >
+        <button type="button" class="register-popup-close" id="payment-summary-close" aria-label="Zavřít okno">✕</button>
+        <p class="eyebrow">Platební přehled</p>
+        <h2 id="payment-summary-title">Zkontroluj platbu rezervace</h2>
+        <p id="payment-summary-description" class="lead">
+          Než tě pošleme do platby, tady je přesný rozpad částky a walletu.
+        </p>
+        <div id="payment-summary-content" class="stack-list"></div>
+        <div class="register-popup-actions payment-summary-actions">
+          <button type="button" class="button ghost" data-payment-summary-close>Zpět</button>
+          <button type="button" class="button" id="payment-summary-confirm">Pokračovat</button>
+        </div>
+      </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/cs.js"></script>
+    <script src="/js/animations.js" defer></script>
+    <script src="/js/shared.js" defer></script>
+    <script src="/js/dashboard.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Detail barber poptávky</title>
+    <script>document.documentElement.classList.add("js");</script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-page="request-detail">
+    <script>try{var __t=localStorage.getItem('barberMarket.theme');if(__t==='light')document.body.dataset.theme='light';}catch(e){}</script>
+    <header class="topbar">
+      <a href="/" class="brand">Barber Go Home</a>
+      <nav class="nav-links" aria-label="Hlavní navigace">
+        <a href="/">Domů</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/search">Pokročilé vyhledávání</a>
+        <a href="/login">Přihlášení</a>
+        <a href="/register" class="button secondary">Registrace</a>
+      </nav>
+    </header>
+
+    <main class="hero">
+      <section class="hero-card is-detail">
+        <div id="request-detail-message" class="alert hidden"></div>
+        <div id="request-detail-content" class="stack-list">
+          <div class="skeleton" aria-hidden="true"></div>
+          <p class="muted">Načítání detailu poptávky...</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="/js/animations.js" defer></script>
+    <script src="/js/shared.js" defer></script>
+    <script src="/js/request-detail.js" defer></script>
+  </body>
+</html>

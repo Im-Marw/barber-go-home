@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Leaderboard barberů</title>
+    <script>document.documentElement.classList.add("js");</script>
+    <style>body{opacity:0;transition:opacity .35s ease}</style>
+    <noscript><style>body{opacity:1!important}</style></noscript>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-page="leaderboard">
+    <script>try{var __t=localStorage.getItem('barberMarket.theme');if(__t==='light')document.body.dataset.theme='light';}catch(e){}</script>
+    <header class="topbar">
+      <a href="/" class="brand">Barber Go Home</a>
+      <nav class="nav-links" aria-label="Hlavní navigace">
+        <a href="/">Domů</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/search">Pokročilé vyhledávání</a>
+        <a href="/login">Přihlášení</a>
+        <a href="/register" class="button secondary">Registrace</a>
+      </nav>
+    </header>
+
+    <main class="hero">
+      <section class="home-results">
+        <article class="info-card leaderboard-stage-card">
+          <div class="leaderboard-intro-block">
+            <img
+              class="leaderboard-intro-crown"
+              src="/images/crown_icon_transparent_final.png"
+              alt=""
+              aria-hidden="true"
+            />
+            <h1 class="leaderboard-intro-title">Výkonnostní pyramida</h1>
+            <p class="leaderboard-intro-sub">Žebříček nejaktivnějších a nejlépe hodnocených barberů na platformě.</p>
+            <div class="leaderboard-intro-divider" aria-hidden="true">
+              <span></span>
+              <i></i>
+              <span></span>
+            </div>
+          </div>
+          <div id="leaderboard-list" class="stack-list">
+            <div class="skeleton" aria-hidden="true"></div>
+          </div>
+          <div class="leaderboard-footer-info">
+            <p class="leaderboard-disclaimer">
+              <span aria-hidden="true">ⓘ</span>
+              Tier se určuje podle počtu dokončených střihů. První místo žebříčku získává titul KING.
+            </p>
+            <div class="leaderboard-tier-legend" aria-label="Legenda tierů">
+              <span><strong>Barber</strong><small>0–99 střihů</small></span>
+              <span><strong>Senior Barber</strong><small>100–499 střihů</small></span>
+              <span><strong>Master Barber</strong><small>500+ střihů</small></span>
+              <span><strong>KING</strong><small id="leaderboard-king-cuts">Načítání střihů…</small></span>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script src="/js/animations.js" defer></script>
+    <script src="/js/shared.js" defer></script>
+    <script src="/js/leaderboard.js" defer></script>
+  </body>
+</html>

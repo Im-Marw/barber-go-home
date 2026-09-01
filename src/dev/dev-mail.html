@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test e-mailu</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="auth-page">
+    <header class="topbar">
+      <a href="/" class="brand">Barber Go Home</a>
+      <nav class="nav-links" aria-label="Hlavní navigace">
+        <a href="/">Domů</a>
+        <a href="/search">Pokročilé vyhledávání</a>
+        <a href="/profil">Profil</a>
+      </nav>
+    </header>
+
+    <main class="auth-card">
+      <a href="/" class="back-link">Zpět na hlavní stránku</a>
+      <h1>Lokální test e-mailu</h1>
+      <p class="muted" id="mail-config">
+        Načítám nastavení mail service...
+      </p>
+
+      <div id="form-message" class="alert hidden"></div>
+
+      <form id="dev-mail-form" class="auth-form">
+        <label for="to">Komu</label>
+        <input id="to" name="to" type="email" placeholder="test@example.com" required />
+
+        <label for="subject">Předmět</label>
+        <input id="subject" name="subject" type="text" value="Test e-mail z localhostu" required />
+
+        <label for="message">Zpráva</label>
+        <textarea id="message" name="message" rows="5">Tohle je testovací e-mail z lokálního Barber Go Home.</textarea>
+
+        <button type="submit" class="button">Odeslat testovací e-mail</button>
+      </form>
+
+      <p class="muted">
+        Po odeslání zkontroluj inbox na <a id="mailpit-link" href="http://localhost:8025" target="_blank" rel="noreferrer">localhost:8025</a>.
+      </p>
+    </main>
+
+    <script>
+      (function () {
+        const form = document.getElementById("dev-mail-form");
+        const messageBox = document.getElementById("form-message");
+        const configBox = document.getElementById("mail-config");
+        const mailpitLink = document.getElementById("mailpit-link");
+
+        function setMessage(message, isError) {
+          messageBox.textContent = message;
+          messageBox.classList.remove("hidden");
+          messageBox.classList.toggle("error", Boolean(isError));
+          messageBox.classList.toggle("success", !isError);
+        }
+
+        function clearMessage() {
+          messageBox.textContent = "";
+          messageBox.classList.add("hidden");
+          messageBox.classList.remove("error", "success");
+        }
+
+        async function requestJson(url, options) {
+          const response = await fetch(url, {
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            ...options
+          });
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Požadavek se nezdařil.");
+          }
+
+          return data;
+        }
+
+        async function loadStatus() {
+          try {
+            const data = await requestJson("/api/dev/mail-status");
+            configBox.textContent = data.enabled
+              ? `SMTP běží na ${data.host}:${data.port} a maily chodí do lokálního inboxu.`
+              : "Mail service není zapnutá.";
+
+            if (data.uiUrl) {
+              mailpitLink.href = data.uiUrl;
+              mailpitLink.textContent = data.uiUrl.replace(/^https?:\/\//, "");
+            }
+          } catch (error) {
+            configBox.textContent = error.message;
+          }
+        }
+
+        form.addEventListener("submit", async function (event) {
+          event.preventDefault();
+          clearMessage();
+
+          const submitButton = form.querySelector("button[type='submit']");
+          const previousLabel = submitButton.textContent;
+          submitButton.disabled = true;
+          submitButton.textContent = "Odesílám...";
+
+          const formData = new FormData(form);
+          const payload = Object.fromEntries(formData.entries());
+
+          try {
+            const data = await requestJson("/api/dev/test-email", {
+              method: "POST",
+              body: JSON.stringify(payload)
+            });
+
+            setMessage(`${data.message} Zkontroluj inbox na ${data.uiUrl}.`, false);
+          } catch (error) {
+            setMessage(error.message, true);
+          } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = previousLabel;
+          }
+        });
+
+        loadStatus();
+      })();
+    </script>
+  </body>
+</html>

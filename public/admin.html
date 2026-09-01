@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin schvalování</title>
+    <script>document.documentElement.classList.add("js");</script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-page="admin">
+    <script>try{var __t=localStorage.getItem('barberMarket.theme');if(__t==='light')document.body.dataset.theme='light';}catch(e){}</script>
+    <header class="topbar">
+      <a href="/" class="brand">Barber Go Home</a>
+      <nav class="nav-links" aria-label="Hlavní navigace">
+        <a href="/">Domů</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/search">Pokročilé vyhledávání</a>
+        <a href="/login">Přihlášení</a>
+        <a href="/register" class="button secondary">Registrace</a>
+      </nav>
+    </header>
+
+    <main class="hero">
+      <section class="hero-card">
+        <p class="eyebrow">Administrace</p>
+        <h1>Schvalování barber profilů</h1>
+        <p class="lead">Zkontroluj IČO nebo doklady a rozhodni, jestli se barber může veřejně zobrazovat.</p>
+        <div id="admin-message" class="alert hidden" aria-live="polite"></div>
+      </section>
+
+      <section class="home-results">
+        <article class="info-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Marketplace health</p>
+              <h2>Funnel a aktivita</h2>
+            </div>
+          </div>
+          <div id="admin-metrics-grid" class="stats-kpi-grid">
+            <div class="skeleton" aria-hidden="true"></div>
+          </div>
+        </article>
+
+        <article class="info-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Žádosti</p>
+              <h2>Čekající a vyřízené žádosti</h2>
+            </div>
+            <p id="admin-summary" class="muted" aria-live="polite">Načítání žádostí...</p>
+          </div>
+          <div id="admin-verification-list" class="stack-list">
+            <div class="skeleton" aria-hidden="true"></div>
+          </div>
+        </article>
+
+        <article class="info-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Platby</p>
+              <h2>Přehled plateb a refundů</h2>
+            </div>
+            <p id="admin-payments-summary" class="muted" aria-live="polite">Načítání plateb...</p>
+          </div>
+          <div class="admin-payments-toolbar">
+            <div class="booking-filter-bar" id="admin-payments-filters" role="group" aria-label="Filtrovat platby">
+              <button type="button" class="filter-chip is-active" data-admin-payment-filter="all">Vše</button>
+              <button type="button" class="filter-chip" data-admin-payment-filter="requires_payment">Čeká na platbu</button>
+              <button type="button" class="filter-chip" data-admin-payment-filter="paid">Zaplaceno</button>
+              <button type="button" class="filter-chip" data-admin-payment-filter="refunded">Refundováno</button>
+              <button type="button" class="filter-chip" data-admin-payment-filter="failed">Selhalo</button>
+            </div>
+            <label class="admin-payments-search">
+              <span class="sr-only">Hledat v platbách</span>
+              <input
+                id="admin-payments-search"
+                type="search"
+                placeholder="Hledat klienta, barbera nebo nabídku"
+                autocomplete="off"
+              />
+            </label>
+          </div>
+          <div id="admin-payments-list" class="stack-list">
+            <div class="skeleton" aria-hidden="true"></div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script src="/js/animations.js" defer></script>
+    <script src="/js/shared.js" defer></script>
+    <script src="/js/admin.js" defer></script>
+  </body>
+</html>

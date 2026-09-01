@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Barber vyhledávání</title>
+    <script>document.documentElement.classList.add("js");</script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-page="search">
+    <script>try{var __t=localStorage.getItem('barberMarket.theme');if(__t==='light')document.body.dataset.theme='light';}catch(e){}</script>
+    <header class="topbar">
+      <a href="/" class="brand">Barber Go Home</a>
+      <nav class="nav-links" aria-label="Hlavní navigace">
+        <a href="/">Domů</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/search">Pokročilé vyhledávání</a>
+        <a href="/login">Přihlášení</a>
+        <a href="/register" class="button secondary">Registrace</a>
+      </nav>
+    </header>
+
+    <main class="hero">
+      <section class="hero-card search-hero-card">
+        <div class="hero-copy search-hero-copy">
+          <h1>Pokročilé vyhledávání</h1>
+          <div class="search-hero-divider" aria-hidden="true">
+            <span></span>
+            <img src="/images/advanced-search-assets/barber_level_crown.png" alt="" />
+            <span></span>
+          </div>
+          <p class="lead">
+            Nastav cenu, hodnocení, typ klienta a přesný termín.
+            <span class="search-lead-break">Svoji polohu můžeš použít pro rychlé doplnění města.</span>
+          </p>
+        </div>
+        <div id="search-message" class="alert hidden" aria-live="polite"></div>
+
+        <form id="home-search-form" class="search-form-redesign">
+          <section class="search-panel search-panel-primary">
+            <div class="search-grid search-grid-primary">
+              <div class="search-field search-field-query">
+                <label for="home-search-query">Co hledáš</label>
+                <div class="search-control-shell">
+                  <span class="search-control-icon" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/search.png" alt="" />
+                  </span>
+                  <input
+                    id="home-search-query"
+                    name="query"
+                    type="text"
+                    placeholder="např. fade, vousy, střih, holení"
+                  />
+                </div>
+              </div>
+
+              <div class="search-field">
+                <label for="home-search-type">Typ</label>
+                <div class="search-control-shell search-control-shell-select">
+                  <span class="search-control-icon" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/type_layers.png" alt="" />
+                  </span>
+                  <select id="home-search-type" name="type">
+                    <option value="all">Vše</option>
+                    <option value="offers">Nabídky</option>
+                    <option value="requests">Poptávky</option>
+                  </select>
+                  <span class="search-control-trailing" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/chevron_down.png" alt="" />
+                  </span>
+                </div>
+              </div>
+
+              <div class="search-field">
+                <label for="home-search-city">Město</label>
+                <div class="search-control-shell">
+                  <span class="search-control-icon" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/city_pin.png" alt="" />
+                  </span>
+                  <input id="home-search-city" name="city" type="text" placeholder="např. Praha" />
+                </div>
+              </div>
+
+              <button type="submit" class="button search-button search-submit-button">
+                <span data-search-submit-label>Vyhledat</span>
+                <img src="/images/advanced-search-assets/chevron_right.png" alt="" aria-hidden="true" />
+              </button>
+            </div>
+          </section>
+
+          <section class="search-panel search-panel-secondary">
+            <div class="filter-grid search-grid-secondary">
+              <div class="search-field">
+                <label for="home-search-user-city">Tvoje město</label>
+                <div class="search-control-shell search-control-shell-select">
+                  <span class="search-control-icon" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/city_pin.png" alt="" />
+                  </span>
+                  <input id="home-search-user-city" name="userCity" type="text" placeholder="např. Brno" />
+                  <span class="search-control-trailing" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/chevron_down.png" alt="" />
+                  </span>
+                </div>
+              </div>
+
+              <div class="search-field">
+                <label for="home-search-distance-range">Vzdálenost</label>
+                <div class="search-control-shell search-control-shell-select">
+                  <span class="search-control-icon" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/distance_road.png" alt="" />
+                  </span>
+                  <select id="home-search-distance-range" name="maxDistanceKm">
+                    <option value="">Bez limitu</option>
+                    <option value="5">Do 5 km</option>
+                    <option value="10">Do 10 km</option>
+                    <option value="20">Do 20 km</option>
+                    <option value="30">Do 30 km</option>
+                    <option value="50">Do 50 km</option>
+                    <option value="80">Do 80 km</option>
+                    <option value="120">Do 120 km</option>
+                  </select>
+                  <span class="search-control-trailing" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/chevron_down.png" alt="" />
+                  </span>
+                </div>
+              </div>
+
+              <div class="search-field">
+                <label for="home-search-price-range">Cena</label>
+                <div class="search-control-shell search-control-shell-select">
+                  <span class="search-control-icon" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/price_tag.png" alt="" />
+                  </span>
+                  <select id="home-search-price-range" name="priceRange">
+                    <option value="">Bez limitu</option>
+                    <option value="0-500">Do 500 Kč</option>
+                    <option value="500-1000">500-1 000 Kč</option>
+                    <option value="1000-2500">1 000-2 500 Kč</option>
+                    <option value="2500-5000">2 500-5 000 Kč</option>
+                    <option value="5000-10000">5 000-10 000 Kč</option>
+                    <option value="10000-25000">10 000-25 000 Kč</option>
+                    <option value="25000-">25 000 Kč a víc</option>
+                  </select>
+                  <span class="search-control-trailing" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/chevron_down.png" alt="" />
+                  </span>
+                </div>
+              </div>
+
+              <div class="search-field">
+                <label for="home-search-rating">Hodnocení</label>
+                <div class="search-control-shell search-control-shell-select">
+                  <span class="search-control-icon" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/rating_star.png" alt="" />
+                  </span>
+                  <select id="home-search-rating" name="minRating">
+                    <option value="">Libovolné</option>
+                    <option value="5">★★★★★</option>
+                    <option value="4">★★★★☆ a víc</option>
+                    <option value="3">★★★☆☆ a víc</option>
+                    <option value="2">★★☆☆☆ a víc</option>
+                    <option value="1">★☆☆☆☆ a víc</option>
+                  </select>
+                  <span class="search-control-trailing" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/chevron_down.png" alt="" />
+                  </span>
+                </div>
+              </div>
+
+              <div class="search-field">
+                <label for="home-search-barber-tier">Úroveň barbera</label>
+                <div class="search-control-shell search-control-shell-select">
+                  <span class="search-control-icon" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/barber_level_crown.png" alt="" />
+                  </span>
+                  <select id="home-search-barber-tier" name="barberTier">
+                    <option value="">Libovolná</option>
+                    <option value="barber">Barber</option>
+                    <option value="senior">Senior Barber</option>
+                    <option value="master">Master Barber</option>
+                    <option value="king">KING</option>
+                  </select>
+                  <span class="search-control-trailing" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/chevron_down.png" alt="" />
+                  </span>
+                </div>
+              </div>
+
+              <div class="search-field">
+                <label for="home-search-client-type">Typ klienta</label>
+                <div class="search-control-shell search-control-shell-select">
+                  <span class="search-control-icon" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/client_user.png" alt="" />
+                  </span>
+                  <select id="home-search-client-type" name="clientType">
+                    <option value="">Pro kohokoliv</option>
+                    <option value="male">Pro muže</option>
+                    <option value="female">Pro ženy</option>
+                    <option value="both">Pro oba</option>
+                  </select>
+                  <span class="search-control-trailing" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/chevron_down.png" alt="" />
+                  </span>
+                </div>
+              </div>
+
+              <fieldset class="date-time-fieldset search-date-time-fieldset">
+                <legend>Termín</legend>
+                <div class="date-time-grid search-date-time-grid">
+                  <div class="date-time-field search-mini-field">
+                    <label for="home-search-date">Datum</label>
+                    <div class="search-control-shell">
+                      <span class="search-control-icon" aria-hidden="true">
+                        <img src="/images/advanced-search-assets/date_calendar.png" alt="" />
+                      </span>
+                      <input
+                        id="home-search-date"
+                        class="premium-datetime-input"
+                        name="availableDateOnly"
+                        type="text"
+                        placeholder="Vyber datum"
+                        autocomplete="off"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="date-time-field search-mini-field">
+                    <label for="home-search-time">Čas</label>
+                    <div class="search-control-shell">
+                      <span class="search-control-icon" aria-hidden="true">
+                        <img src="/images/advanced-search-assets/time_clock.png" alt="" />
+                      </span>
+                      <input
+                        id="home-search-time"
+                        name="availableTime"
+                        type="text"
+                        inputmode="numeric"
+                        placeholder="Např. 14:30"
+                        autocomplete="off"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="search-field">
+                <label for="home-search-sort">Řazení</label>
+                <div class="search-control-shell search-control-shell-select">
+                  <span class="search-control-icon" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/sort_arrows.png" alt="" />
+                  </span>
+                  <select id="home-search-sort" name="sort">
+                    <option value="recommended">Doporučené</option>
+                    <option value="rating">Nejlépe hodnocené</option>
+                    <option value="newest">Nejnovější</option>
+                    <option value="price-low">Nejnižší cena</option>
+                  </select>
+                  <span class="search-control-trailing" aria-hidden="true">
+                    <img src="/images/advanced-search-assets/chevron_down.png" alt="" />
+                  </span>
+                </div>
+              </div>
+
+              <div class="search-actions-cell search-actions-cell-location">
+                <button type="button" class="button ghost search-utility-button" id="use-my-location-button">
+                  <img src="/images/advanced-search-assets/my_location.png" alt="" aria-hidden="true" />
+                  <span data-location-label>Použít moji polohu</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="search-tools">
+              <div id="active-filter-chips" class="filter-chips search-filter-chips" aria-live="polite"></div>
+              <button type="button" class="button ghost small-button search-utility-button search-clear-button" id="clear-filters-button">
+                <img src="/images/advanced-search-assets/clear_trash.png" alt="" aria-hidden="true" />
+                <span>Vymazat filtry</span>
+              </button>
+            </div>
+          </section>
+        </form>
+      </section>
+
+      <section class="home-results">
+        <article class="info-card hidden" id="search-map-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Mapa</p>
+              <h2>Barbeři kolem tebe</h2>
+            </div>
+            <p id="search-map-summary" class="muted">Mapa se připravuje podle aktuálních výsledků.</p>
+          </div>
+          <div id="search-results-map" class="search-results-map" aria-label="Mapa výsledků vyhledávání"></div>
+        </article>
+
+        <article class="info-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Výsledky</p>
+              <h2>Pokročilé výsledky vyhledávání</h2>
+            </div>
+            <p id="home-search-summary" class="muted" aria-live="polite">Načítání veřejných položek...</p>
+          </div>
+          <div id="home-results-list" class="stack-list">
+            <div class="skeleton" aria-hidden="true"></div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/cs.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+      window.BarberLeaflet = window.L && typeof window.L.map === "function" ? window.L : null;
+    </script>
+    <script src="/js/animations.js" defer></script>
+    <script src="/js/shared.js" defer></script>
+    <script src="/js/search.js" defer></script>
+  </body>
+</html>

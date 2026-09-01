@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Barber Go Home</title>
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/node_modules/three/build/three.module.js"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-page="home">
+    <script>
+      try {
+        var __t = localStorage.getItem("barberMarket.theme");
+        if (__t === "light") document.body.dataset.theme = "light";
+      } catch (e) {}
+    </script>
+    <div class="barbr-stage" aria-hidden="true">
+      <canvas class="barbr-canvas" id="barbr-canvas"></canvas>
+      <div class="barbr-stage-vignette"></div>
+      <div class="barbr-stage-glow"></div>
+    </div>
+    <header class="topbar">
+      <a href="/" class="brand home-brand" aria-label="Barber Go Home">
+        <img
+          src="/images/logo_icon_transparent.png"
+          alt="Barber Go Home"
+          class="home-brand-logo"
+        />
+        <span class="home-brand-text">
+          <span class="home-brand-text-line">Barber</span>
+          <span class="home-brand-text-line home-brand-text-line-accent"
+            >Go Home</span
+          >
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Hlavní navigace">
+        <a href="/">Domů</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/search">Pokročilé vyhledávání</a>
+        <a href="/login">Přihlášení</a>
+        <a href="/register" class="button secondary">Registrace</a>
+      </nav>
+    </header>
+
+    <div id="sc-cut-intro" aria-hidden="true">
+      <div class="sc-panel sc-panel-top"></div>
+      <div class="sc-panel sc-panel-bot"></div>
+      <div class="sc-scissors-wrap" id="sc-scissors-wrap">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 96 56"
+          width="140"
+          height="84"
+          aria-hidden="true"
+        >
+          <circle
+            cx="11"
+            cy="14"
+            r="9"
+            stroke="#111"
+            stroke-width="2.5"
+            fill="none"
+          />
+          <circle
+            cx="11"
+            cy="42"
+            r="9"
+            stroke="#111"
+            stroke-width="2.5"
+            fill="none"
+          />
+          <line
+            x1="19"
+            y1="19"
+            x2="27"
+            y2="28"
+            stroke="#111"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+          <line
+            x1="19"
+            y1="37"
+            x2="27"
+            y2="28"
+            stroke="#111"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+          <circle cx="27" cy="28" r="4" fill="#111" />
+          <path
+            d="M27 26 L88 18"
+            stroke="#111"
+            stroke-width="3.5"
+            stroke-linecap="round"
+          />
+          <path
+            d="M27 30 L88 38"
+            stroke="#111"
+            stroke-width="3.5"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+    </div>
+
+    <div id="scroll-stage" aria-hidden="true">
+      <div id="stage-scene">
+        <div class="stage-blob stage-blob-a"></div>
+        <div class="stage-blob stage-blob-b"></div>
+
+        <div class="stage-slide" data-from="-0.05" data-to="0.52">
+          <p class="stage-eyebrow">Česká platforma pro barberský trh</p>
+          <div class="stage-title">
+            <span class="stage-word">BARBER</span>
+            <span class="stage-word">GO</span>
+            <span class="stage-word stage-word-gold">HOME</span>
+          </div>
+        </div>
+
+        <div class="stage-slide" data-from="0.48" data-to="1.05">
+          <div class="stage-pillars">
+            <div class="stage-pillar">
+              <span class="stage-pillar-num">01</span>
+              <span class="stage-pillar-label">Najdi barbera</span>
+            </div>
+            <div class="stage-divider"></div>
+            <div class="stage-pillar">
+              <span class="stage-pillar-num">02</span>
+              <span class="stage-pillar-label">Porovnej nabídky</span>
+            </div>
+            <div class="stage-divider"></div>
+            <div class="stage-pillar">
+              <span class="stage-pillar-num">03</span>
+              <span class="stage-pillar-label">Rezervuj termín</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-progress-bar">
+          <div class="stage-progress-fill" id="stage-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <main class="hero home-shell">
+      <section class="hero-card home-hero-card">
+        <div class="hero-copy">
+          <div class="home-eyebrow">
+            <span class="home-eyebrow-line" aria-hidden="true"></span>
+            <span>Premium barbershop marketplace</span>
+            <span class="home-eyebrow-line" aria-hidden="true"></span>
+          </div>
+
+          <h1>
+            <span>Najdi svého</span>
+            <span class="home-title-accent">barbera</span>
+          </h1>
+          <p class="lead">
+            Barber Go Home spojuje klienty a barbery v jednom chytrém
+            vyhledávání. Projdi profily, porovnej služby a vyber si střih přesně
+            podle sebe.
+          </p>
+
+          <form id="home-search-form" class="search-panel home-search-panel">
+            <div class="home-search-frame">
+              <label for="home-search-query">Co hledáš</label>
+
+              <div class="search-grid home-search-grid">
+                <div class="search-field home-search-field">
+                  <span class="home-search-input-icon" aria-hidden="true">
+                    <img
+                      src="/images/homepage-icons-real-transparent%20(1)/search.png"
+                      alt=""
+                    />
+                  </span>
+                  <input
+                    id="home-search-query"
+                    name="query"
+                    type="text"
+                    placeholder="fade, vousy, střih, holení"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  class="button search-button home-search-submit"
+                >
+                  Vyhledat
+                </button>
+                <a
+                  href="/search"
+                  class="button ghost search-button home-filter-button"
+                >
+                  <span class="home-filter-icon" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </span>
+                  Filtry
+                </a>
+              </div>
+
+              <div class="home-search-meta">
+                <div class="quick-tags" id="popular-searches">
+                  <span class="quick-tags-title">Populární:</span>
+                  <button type="button" class="tag-button" data-tag="fade">
+                    fade
+                  </button>
+                  <button type="button" class="tag-button" data-tag="barvení">
+                    barvení
+                  </button>
+                  <button type="button" class="tag-button" data-tag="skin fade">
+                    skin fade
+                  </button>
+                  <button type="button" class="tag-button" data-tag="vousy">
+                    vousy
+                  </button>
+                  <button type="button" class="tag-button" data-tag="buzz cut">
+                    buzz cut
+                  </button>
+                </div>
+
+                <a href="/search" class="home-advanced-link">
+                  <img
+                    src="/images/homepage-icons-real-transparent%20(1)/location_pin.png"
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  <span>Pokročilé vyhledávání</span>
+                </a>
+              </div>
+            </div>
+          </form>
+
+          <div class="home-hero-actions actions" id="home-hero-actions">
+            <div class="home-hero-actions" id="guest-home-actions">
+              <a
+                href="/register"
+                class="button home-action-button home-action-button-primary"
+              >
+                <span class="home-action-icon" aria-hidden="true">
+                  <img
+                    src="/images/homepage-icons-real-transparent%20(1)/user_profile.png"
+                    alt=""
+                  />
+                </span>
+                <span>Vytvořit účet</span>
+              </a>
+
+              <a href="/login" class="button ghost home-action-button">
+                <span class="home-action-icon" aria-hidden="true">
+                  <img
+                    src="/images/homepage-icons-real-transparent%20(1)/user_profile.png"
+                    alt=""
+                  />
+                </span>
+                <span>Mám účet</span>
+              </a>
+
+              <button
+                type="button"
+                class="button ghost home-action-button register-help-trigger"
+                id="register-help-trigger"
+              >
+                <span class="home-action-icon" aria-hidden="true">
+                  <img
+                    src="/images/homepage-icons-real-transparent%20(1)/verified_shield.png"
+                    alt=""
+                  />
+                </span>
+                <span>Proč se registrovat?</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="home-feature-strip" id="home-how-it-works">
+            <article class="home-feature">
+              <div class="home-feature-icon" aria-hidden="true">
+                <img
+                  src="/images/homepage-icons-real-transparent%20(1)/verified_shield.png"
+                  alt=""
+                />
+              </div>
+              <div class="home-feature-copy">
+                <h2>Ověření barbeři</h2>
+                <p>Všichni barbeři jsou ověření a pravidelně hodnocení.</p>
+              </div>
+            </article>
+
+            <article class="home-feature">
+              <div class="home-feature-icon" aria-hidden="true">
+                <img
+                  src="/images/homepage-icons-real-transparent%20(1)/calendar.png"
+                  alt=""
+                />
+              </div>
+              <div class="home-feature-copy">
+                <h2>Rychlé rezervace</h2>
+                <p>Rezervuj online během pár vteřin kdykoliv a odkudkoliv.</p>
+              </div>
+            </article>
+
+            <article class="home-feature">
+              <div class="home-feature-icon" aria-hidden="true">
+                <img
+                  src="/images/homepage-icons-real-transparent%20(1)/star.png"
+                  alt=""
+                />
+              </div>
+              <div class="home-feature-copy">
+                <h2>Přehledné nabídky</h2>
+                <p>Srovnej služby, ceny a recenze na jednom místě.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="home-results" id="home-results-section">
+        <article class="info-card home-results-card">
+          <div class="section-head">
+            <div class="home-results-title-group">
+              <p class="home-results-eyebrow">Výsledky</p>
+              <h2>Poptávky a nabídky</h2>
+            </div>
+            <p id="home-search-summary" class="muted" aria-live="polite">
+              Načítání veřejných položek...
+            </p>
+          </div>
+          <div id="home-results-list" class="stack-list">
+            <div class="skeleton" aria-hidden="true"></div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <div class="register-popup hidden" id="register-popup" aria-hidden="true">
+      <div class="register-popup-backdrop" data-register-popup-close></div>
+      <section
+        class="register-popup-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="register-popup-title"
+        aria-describedby="register-popup-description"
+      >
+        <button
+          type="button"
+          class="register-popup-close"
+          id="register-popup-close"
+          aria-label="Zavřít okno"
+        >
+          ✕
+        </button>
+        <p class="eyebrow">Výhody účtu</p>
+        <h2 id="register-popup-title">
+          Registrace ti otevře celý Barber Go Home
+        </h2>
+        <p id="register-popup-description" class="lead">
+          Účet ti zpřístupní rychlejší hledání, rezervace i vlastní profil —
+          podle toho, jestli barber služby hledáš nebo nabízíš.
+        </p>
+        <div class="register-popup-grid">
+          <article class="register-popup-card">
+            <div class="register-popup-card-icon">👤</div>
+            <h3>Klient</h3>
+            <p>
+              Uložíš si rezervace, můžeš hodnotit střihy a rychleji se vrátíš k
+              barberům, které sis vybral.
+            </p>
+          </article>
+          <article class="register-popup-card">
+            <div class="register-popup-card-icon">✂️</div>
+            <h3>Barber</h3>
+            <p>
+              Vytvoříš si profil, přidáš barber nabídky, město a dojezd, a
+              klienti tě snadněji najdou podle filtrů.
+            </p>
+          </article>
+        </div>
+        <div class="register-popup-actions">
+          <button type="button" class="button" id="register-popup-confirm">
+            Chci pokračovat
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <script src="/js/animations.js" defer></script>
+    <script src="/js/shared.js" defer></script>
+    <script src="/js/home.js" defer></script>
+    <script type="module" src="/js/barbr-home-3d.js"></script>
+  </body>
+</html>

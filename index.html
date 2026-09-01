@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BARBR AI — Cut Protocol / FadeOS</title>
+    <meta
+      name="description"
+      content="A cinematic luxury barbershop product launch page built with Vite, Three.js, GSAP ScrollTrigger, and Lenis."
+    />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <div class="noise-overlay" aria-hidden="true"></div>
+    <div class="webgl-shell">
+      <canvas class="webgl-canvas" aria-hidden="true"></canvas>
+      <div class="warm-vignette" aria-hidden="true"></div>
+    </div>
+
+    <div class="progress-rail" aria-hidden="true">
+      <div class="progress-fill"></div>
+    </div>
+
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="BARBR AI home">
+        <span class="brand-mark">BARBR AI</span>
+        <span class="brand-sub">Cut Protocol / FadeOS</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#system">System</a>
+        <a href="#models">Models</a>
+        <a href="#metrics">Metrics</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#book">Book</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero-sequence" id="system">
+        <div class="hero-sticky">
+          <div class="hero-grid">
+            <div class="copy-column">
+              <p class="eyebrow">Luxury grooming hardware launch</p>
+              <h1>
+                BARBR AI
+                <span>renders the haircut</span>
+                before the first guard clicks in.
+              </h1>
+              <p class="intro-copy">
+                A fictional barbershop platform treated like category-defining frontier tech: ceremonial,
+                cinematic, and completely overqualified for a fade.
+              </p>
+
+              <div class="status-row">
+                <div class="status-badge status-loading">
+                  <span class="status-dot"></span>
+                  <span class="status-text">Loading GLB model...</span>
+                </div>
+                <div class="status-badge status-loaded is-hidden">
+                  <span class="status-dot"></span>
+                  <span>GLB loaded successfully</span>
+                </div>
+                <div class="status-badge status-error is-hidden">
+                  <span class="status-dot"></span>
+                  <span>GLB failed to load</span>
+                </div>
+              </div>
+
+              <div class="scene-stack">
+                <article class="scene-copy is-active" data-scene="0">
+                  <p class="scene-kicker">Real GLB product loaded</p>
+                  <h2>Precision grooming,<br />rendered in 3D.</h2>
+                  <p>
+                    A real hair trimmer model becomes the product hero: lit, scanned, rotated, and treated
+                    like mission-critical grooming hardware.
+                  </p>
+                </article>
+                <article class="scene-copy" data-scene="1">
+                  <p class="scene-kicker">Premium clipper object</p>
+                  <h2>A normal strojek,<br />treated like hardware.</h2>
+                  <p>
+                    The clipper is now the center of the experience: a product render with scan rings, warm
+                    rim lighting, and overconfident startup language.
+                  </p>
+                </article>
+                <article class="scene-copy" data-scene="2">
+                  <p class="scene-kicker">Powered by human hands*</p>
+                  <h2>No cloud.<br />No robot.</h2>
+                  <p>
+                    Just an operator, a chair, a cape, and one sharp device your hair should deeply respect.
+                  </p>
+                </article>
+                <article class="scene-copy" data-scene="3">
+                  <p class="scene-kicker">Clipper Calibration Core</p>
+                  <h2>Guard selection<br />as ceremony.</h2>
+                  <p>
+                    Guards are selected with the solemn seriousness of a spacecraft launch sequence. The fade
+                    field stabilizes.
+                  </p>
+                </article>
+                <article class="scene-copy" data-scene="4">
+                  <p class="scene-kicker">Edge Detection Layer</p>
+                  <h2>Beard geometry<br />locks in.</h2>
+                  <p>
+                    The line-up engine identifies edges, corrects drift, and makes your jawline look like it
+                    passed QA.
+                  </p>
+                </article>
+                <article class="scene-copy" data-scene="5">
+                  <p class="scene-kicker">Final Mirror Validation</p>
+                  <h2>Deploy your<br />next look.</h2>
+                  <p>
+                    Book your grooming protocol before your hairline self-updates.
+                  </p>
+                </article>
+              </div>
+            </div>
+
+            <aside class="hud-column">
+              <div class="hud-card is-active" data-card="0">
+                <span class="hud-label">Fade Accuracy</span>
+                <strong>99.8%</strong>
+              </div>
+              <div class="hud-card" data-card="1">
+                <span class="hud-label">Beard Symmetry</span>
+                <strong>97.4%</strong>
+              </div>
+              <div class="hud-card" data-card="2">
+                <span class="hud-label">Hairline Drift</span>
+                <strong>0.2mm</strong>
+              </div>
+              <div class="hud-card" data-card="3">
+                <span class="hud-label">Mirror Approval</span>
+                <strong>High</strong>
+              </div>
+            </aside>
+          </div>
+
+          <div class="timeline" aria-label="Scroll scenes">
+            <div class="timeline-item is-active" data-step="0">
+              <span>01</span>
+              <small>Render</small>
+            </div>
+            <div class="timeline-item" data-step="1">
+              <span>02</span>
+              <small>Object</small>
+            </div>
+            <div class="timeline-item" data-step="2">
+              <span>03</span>
+              <small>Manual</small>
+            </div>
+            <div class="timeline-item" data-step="3">
+              <span>04</span>
+              <small>Guards</small>
+            </div>
+            <div class="timeline-item" data-step="4">
+              <span>05</span>
+              <small>Edges</small>
+            </div>
+            <div class="timeline-item" data-step="5">
+              <span>06</span>
+              <small>Deploy</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section models-section" id="models">
+        <div class="section-heading">
+          <p class="eyebrow">Service models</p>
+          <h2>Human-operated grooming models, packaged like software releases.</h2>
+        </div>
+        <div class="cards-grid model-grid">
+          <article class="lux-card">
+            <p class="card-kicker">Model 01</p>
+            <h3>Clean Cut</h3>
+            <ul>
+              <li>Basic haircut</li>
+              <li>30 min</li>
+              <li>Scissors + clipper</li>
+              <li>Daily deploy</li>
+            </ul>
+          </article>
+          <article class="lux-card">
+            <p class="card-kicker">Model 02</p>
+            <h3>Fade Pro</h3>
+            <ul>
+              <li>Skin fade / taper fade</li>
+              <li>Beard line-up</li>
+              <li>Edge detection enabled</li>
+              <li>Confidence boost</li>
+            </ul>
+          </article>
+          <article class="lux-card">
+            <p class="card-kicker">Model 03</p>
+            <h3>Executive Protocol</h3>
+            <ul>
+              <li>Haircut</li>
+              <li>Beard trim</li>
+              <li>Wash</li>
+              <li>Styling</li>
+              <li>Hot towel</li>
+              <li>Full-stack grooming pipeline</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="content-section metrics-section" id="metrics">
+        <div class="section-heading">
+          <p class="eyebrow">Operational telemetry</p>
+          <h2>Fictional AI metrics for a very real haircut chair.</h2>
+        </div>
+        <div class="cards-grid metrics-grid">
+          <article class="metric-card"><span>Fade Accuracy</span><strong>99.8%</strong></article>
+          <article class="metric-card"><span>Beard Symmetry</span><strong>97.4%</strong></article>
+          <article class="metric-card"><span>Hairline Drift</span><strong>0.2mm</strong></article>
+          <article class="metric-card"><span>Confidence Increase</span><strong>+42%</strong></article>
+          <article class="metric-card"><span>Small Talk Latency</span><strong>Low</strong></article>
+          <article class="metric-card"><span>Mirror Approval Rate</span><strong>High</strong></article>
+        </div>
+      </section>
+
+      <section class="content-section pricing-section" id="pricing">
+        <div class="section-heading">
+          <p class="eyebrow">Access tiers</p>
+          <h2>Pricing for the FadeOS deployment pipeline.</h2>
+        </div>
+        <div class="cards-grid pricing-grid">
+          <article class="lux-card price-card">
+            <h3>Clean Cut</h3>
+            <p>$25 / 600 Kč</p>
+          </article>
+          <article class="lux-card price-card">
+            <h3>Fade Pro</h3>
+            <p>$40 / 950 Kč</p>
+          </article>
+          <article class="lux-card price-card">
+            <h3>Executive Protocol</h3>
+            <p>$65 / 1500 Kč</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="content-section book-section" id="book">
+        <div class="section-heading">
+          <p class="eyebrow">Final mirror validation</p>
+          <h2>Book the protocol before the competition updates their jawline first.</h2>
+        </div>
+        <div class="book-panel">
+          <p>
+            FadeOS is fictional. The need for a great haircut is not. Reserve your seat, trust the operator,
+            and let the trimmer do the cinematic heavy lifting.
+          </p>
+          <a href="#top" class="book-button">Initialize booking</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
