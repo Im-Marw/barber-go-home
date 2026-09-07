@@ -604,7 +604,7 @@
               <div class="three-col-grid">
                 <div>
                   <label for="provider-slot-duration">Délka slotu v minutách</label>
-                  <input id="provider-slot-duration" name="slotDurationMinutes" type="number" min="15" step="15" value="60" />
+                  <input id="provider-slot-duration" name="slotDurationMinutes" type="number" min="15" max="480" step="15" value="60" />
                 </div>
                 <div>
                   <label for="provider-buffer-minutes">Pauza mezi sloty</label>
@@ -693,7 +693,7 @@
                 </select>
 
                 <label for="market-duration-minutes">Délka služby v minutách</label>
-                <input id="market-duration-minutes" name="durationMinutes" type="number" min="15" step="5" placeholder="Např. 60" />
+                <input id="market-duration-minutes" name="durationMinutes" type="number" min="15" max="120" step="5" placeholder="Např. 60" />
 
                 <label for="market-price-details">Detail ceny</label>
                 <textarea id="market-price-details" name="priceDetails" rows="3" placeholder="Např. střih 700 Kč, střih + vousy 950 Kč, příplatek za výjezd 200 Kč"></textarea>

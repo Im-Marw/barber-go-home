@@ -14,7 +14,7 @@
 - [x] přidané profily Barberů
 - [x] přidáno filtrování podle města, ceny, hodnocení, typu klienta a termínu
 - [x] přidané recenze Barberů
-- [x] přidaná veřejná homepage s hledáním služeb
+- [x] přidaná veřejclaude mcp add --transport http 21st https://21st.dev/api/mcp --header "x-api-key: $21st_sk_fb0977116e9cb118bd157e768a29982567450f792a42096ffd00bdd6c3978d32"ná homepage s hledáním služeb
 - [x] přidaný upload profilové fotky
 - [x] přidané rezervace / objednání termínu
 - [x] přidané základní statistiky nabídek pro Barbera: views, rezervace, konverze a 30denní trend

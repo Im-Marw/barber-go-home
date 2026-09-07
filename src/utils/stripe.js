@@ -61,7 +61,7 @@ function calculateBookingDepositAmount(offer) {
   return Math.max(50, roundedDepositCzk) * 100;
 }
 
-async function createBookingCheckoutSession({ booking, offer, customerEmail, amountCents }) {
+async function createBookingCheckoutSession({ booking, offer, customerEmail, amountCents, tipAmountCents = 0 }) {
   const stripe = getStripeClient();
   // Částku počítá volající (odečítá wallet). Kdyby se tady znovu pouštěla
   // calculateBookingDepositAmount, aplikovalo by se BOOKING_DEPOSIT_PERCENT
@@ -79,6 +79,47 @@ async function createBookingCheckoutSession({ booking, offer, customerEmail, amo
   const expiresAt = Math.floor(Date.now() / 1000)
     + Math.max(30, getBookingPaymentExpirationMinutes()) * 60;
 
+  // Dýško dáváme jako samostatnou položku, ať ho klient vidí na účtence zvlášť
+  // a nemyslel si, že mu barber zdražil službu.
+  const tip = Math.max(0, Math.round(Number(tipAmountCents) || 0));
+
+  if (tip > amount) {
+    throw new Error("Dýško nemůže být větší než celá platba.");
+  }
+
+  const serviceAmount = amount - tip;
+  const lineItems = [];
+
+  // Když wallet pokryl celou službu, jde přes bránu jen dýško — nulovou položku
+  // by Stripe odmítl.
+  if (serviceAmount > 0) {
+    lineItems.push({
+      quantity: 1,
+      price_data: {
+        currency: "czk",
+        product_data: {
+          name: `Platba rezervace: ${offer.title}`,
+          description: `Rezervace na ${booking.requested_at}`
+        },
+        unit_amount: serviceAmount
+      }
+    });
+  }
+
+  if (tip > 0) {
+    lineItems.push({
+      quantity: 1,
+      price_data: {
+        currency: "czk",
+        product_data: {
+          name: "Spropitné",
+          description: `Dýško pro ${offer.provider_name || "barbera"}`
+        },
+        unit_amount: tip
+      }
+    });
+  }
+
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     expires_at: expiresAt,
@@ -86,25 +127,14 @@ async function createBookingCheckoutSession({ booking, offer, customerEmail, amo
     cancel_url: `${getAppUrl()}/profil?booking=payment-cancelled&bookingId=${encodeURIComponent(String(booking.id))}`,
     customer_email: customerEmail || undefined,
     client_reference_id: String(booking.id),
-    line_items: [
-      {
-        quantity: 1,
-        price_data: {
-          currency: "czk",
-      product_data: {
-            name: `Platba rezervace: ${offer.title}`,
-            description: `Rezervace na ${booking.requested_at}`
-          },
-          unit_amount: amount
-        }
-      }
-    ],
+    line_items: lineItems,
     metadata: {
       bookingId: String(booking.id),
       offerId: String(offer.id),
       providerUserId: String(offer.user_id),
       walletAppliedCents: String(Number(booking.wallet_applied_cents || 0)),
       chargedAmountCents: String(amount),
+      tipAmountCents: String(Math.max(0, tip)),
       paymentKind: "booking_total_payment"
     }
   });

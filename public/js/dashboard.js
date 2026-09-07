@@ -439,8 +439,17 @@
       return `${(Math.max(0, Number(amountCents) || 0) / 100).toLocaleString("cs-CZ")} Kč`;
     }
 
+    // Dýško drží popup ve stavu, ať ho může přepočítat bez dotazu na server.
+    let selectedTipCents = 0;
+    let lastPaymentSummary = null;
+
+    const TIP_PRESETS_CENTS = [0, 5000, 10000, 20000];
+
     function closePaymentSummaryPopup() {
       currentPaymentSummaryBookingId = null;
+      // Dýško je volba pro konkrétní rezervaci, u další musí začínat na nule.
+      selectedTipCents = 0;
+      lastPaymentSummary = null;
 
       if (!paymentSummaryPopup) {
         return;
@@ -466,16 +475,35 @@
         return;
       }
 
+      lastPaymentSummary = data;
       const summary = data.summary || {};
       const booking = data.booking || {};
-      const needsStripe = Number(summary.remainingAmountCents || 0) > 0;
-      const canProceed = summary.isFullyCoveredByWallet || data.stripeEnabled;
-      const ctaLabel = summary.isFullyCoveredByWallet ? "Zaplatit z walletu" : "Pokračovat do Stripe";
-      const note = summary.isFullyCoveredByWallet
+      // Wallet kryje jen službu — dýško se k doplatku vždycky přičítá.
+      const serviceRemainderCents = Number(
+        summary.serviceRemainderCents !== undefined
+          ? summary.serviceRemainderCents
+          : summary.remainingAmountCents || 0
+      );
+      const remainingWithTipCents = serviceRemainderCents + selectedTipCents;
+      const coveredByWallet = serviceRemainderCents === 0;
+      const needsStripe = remainingWithTipCents > 0;
+      const canProceed = (coveredByWallet && !needsStripe) || data.stripeEnabled;
+      const ctaLabel = needsStripe ? "Pokračovat do Stripe" : "Zaplatit z walletu";
+      const note = !needsStripe
         ? "Celá rezervace se uhradí z walletu a rezervace se rovnou označí jako zaplacená."
         : data.stripeEnabled
-          ? "Wallet se použije automaticky a zaplatíš už jen zbývající doplatek ve Stripe."
+          ? "Wallet se použije na službu automaticky. Dýško se platí kartou."
           : "Pro doplatek kartou chybí Stripe konfigurace na serveru.";
+
+      const tipButtons = TIP_PRESETS_CENTS
+        .map((cents) => `
+          <button
+            type="button"
+            class="button ghost tip-preset${cents === selectedTipCents ? " is-active" : ""}"
+            data-tip-cents="${cents}"
+          >${cents === 0 ? "Bez dýška" : escapeHtml(formatCzkFromCents(cents))}</button>
+        `)
+        .join("");
 
       paymentSummaryContent.innerHTML = `
         <article class="payment-summary-card">
@@ -494,9 +522,28 @@
               <strong>${escapeHtml(formatCzkFromCents(summary.walletAppliedCents))}</strong>
             </div>
             <div class="payment-summary-line">
-              <span>${needsStripe ? "Doplatek kartou" : "Zbývá doplatit"}</span>
-              <strong>${escapeHtml(formatCzkFromCents(summary.remainingAmountCents))}</strong>
+              <span>Dýško pro barbera</span>
+              <strong>${escapeHtml(formatCzkFromCents(selectedTipCents))}</strong>
             </div>
+            <div class="payment-summary-line">
+              <span>${needsStripe ? "Doplatek kartou" : "Zbývá doplatit"}</span>
+              <strong>${escapeHtml(formatCzkFromCents(remainingWithTipCents))}</strong>
+            </div>
+          </div>
+          <div class="payment-tip-picker">
+            <p class="card-meta compact-text">Chceš barberovi přidat dýško?</p>
+            <div class="payment-tip-presets">${tipButtons}</div>
+            <label for="payment-tip-custom">Vlastní částka v Kč</label>
+            <input
+              id="payment-tip-custom"
+              type="number"
+              min="0"
+              max="5000"
+              step="10"
+              inputmode="numeric"
+              value="${selectedTipCents ? selectedTipCents / 100 : ""}"
+              placeholder="0"
+            />
           </div>
           <p class="payment-summary-note">${escapeHtml(note)}</p>
           ${
@@ -509,11 +556,28 @@
 
       paymentSummaryConfirm.textContent = ctaLabel;
       paymentSummaryConfirm.disabled = !canProceed;
+
+      paymentSummaryContent.querySelectorAll("[data-tip-cents]").forEach((button) => {
+        button.addEventListener("click", () => {
+          selectedTipCents = Number(button.dataset.tipCents) || 0;
+          renderPaymentSummaryContent(lastPaymentSummary);
+        });
+      });
+
+      const customTipInput = paymentSummaryContent.querySelector("#payment-tip-custom");
+      if (customTipInput) {
+        customTipInput.addEventListener("change", () => {
+          const koruny = Math.max(0, Math.min(5000, Math.round(Number(customTipInput.value) || 0)));
+          selectedTipCents = koruny * 100;
+          renderPaymentSummaryContent(lastPaymentSummary);
+        });
+      }
     }
 
     async function startBookingPayment(bookingId) {
       const data = await requestJson(`/api/bookings/${bookingId}/checkout-session`, {
-        method: "POST"
+        method: "POST",
+        body: JSON.stringify({ tipAmountCents: selectedTipCents })
       });
 
       if (data.checkoutUrl) {
@@ -857,7 +921,14 @@
           : currentUser.role === "poptavajici" ? "Nová poptávka" : "Nová nabídka";
       }
       if (metaLabel) {
-        metaLabel.textContent = currentUser.role === "poptavajici" ? "Rozpočet" : "Cena";
+        const isClient = currentUser.role === "poptavajici";
+        metaLabel.textContent = isClient ? "Rozpočet" : "Cena";
+
+        // Meze musí sedět na ty serverové (OFFER_PRICE_LIMITS ve validation.js).
+        const metaInput = document.getElementById("market-meta");
+        if (metaInput) {
+          metaInput.placeholder = isClient ? "např. 850 Kč" : "0 – 2000 Kč, např. 850 Kč";
+        }
       }
       if (submitButton) {
         submitButton.textContent = isEditing

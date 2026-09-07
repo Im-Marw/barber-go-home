@@ -10,12 +10,14 @@ const {
 } = require("../utils/marketNotifications");
 const { constructWebhookEvent, createBookingRefund, isStripeEnabled } = require("../utils/stripe");
 
-// Kolik měl klient v téhle session doopravdy zaplatit.
+// Kolik měl klient v téhle session doopravdy zaplatit: službu po odečtení walletu
+// plus dýško, které wallet nekryje.
 function getExpectedChargeCents(booking) {
   const total = Math.max(0, Number(booking.deposit_amount_cents || 0));
   const wallet = Math.min(total, Math.max(0, Number(booking.wallet_applied_cents || 0)));
+  const tip = Math.max(0, Number(booking.tip_amount_cents || 0));
 
-  return total - wallet;
+  return (total - wallet) + tip;
 }
 
 // Platba dorazila k rezervaci, která už mezitím vypršela nebo se změnila. Peníze jsou

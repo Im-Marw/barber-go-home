@@ -18,29 +18,33 @@ function parseTimeString(value) {
   return hours * 60 + minutes;
 }
 
-function startOfUtcDay(date) {
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+// Dostupnost si barber zadává v místním čase ("pondělí 9:00-12:00"), takže se i sloty
+// musí počítat v místním čase. Dřív to běželo v UTC a barberova devátá vycházela
+// klientovi na jedenáctou. Zóna je přibitá v src/config/timezone.js.
+function startOfLocalDay(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
-function addUtcDays(date, days) {
+function addLocalDays(date, days) {
   const next = new Date(date.getTime());
-  next.setUTCDate(next.getUTCDate() + days);
+  next.setDate(next.getDate() + days);
   return next;
 }
 
-function setUtcTime(baseDate, minutesOfDay) {
+function setLocalTime(baseDate, minutesOfDay) {
   const hours = Math.floor(minutesOfDay / 60);
   const minutes = minutesOfDay % 60;
 
-  return new Date(Date.UTC(
-    baseDate.getUTCFullYear(),
-    baseDate.getUTCMonth(),
-    baseDate.getUTCDate(),
+  // setHours zvládne i přechod na letní/zimní čas — Date si posun dopočítá sám.
+  return new Date(
+    baseDate.getFullYear(),
+    baseDate.getMonth(),
+    baseDate.getDate(),
     hours,
     minutes,
     0,
     0
-  ));
+  );
 }
 
 function overlaps(aStart, aEnd, bStart, bEnd) {
@@ -85,13 +89,13 @@ function buildBookingSlots({
   });
 
   for (let offset = 0; offset < safeDays; offset += 1) {
-    const dayStart = addUtcDays(startOfUtcDay(notBefore), offset);
-    const dayWeekday = dayStart.getUTCDay();
+    const dayStart = addLocalDays(startOfLocalDay(notBefore), offset);
+    const dayWeekday = dayStart.getDay();
     const windows = windowMap.get(dayWeekday) || [];
 
     windows.forEach(({ startMinutes, endMinutes }) => {
       for (let cursor = startMinutes; cursor + safeDuration <= endMinutes; cursor += safeDuration) {
-        const slotStart = setUtcTime(dayStart, cursor);
+        const slotStart = setLocalTime(dayStart, cursor);
         const slotEnd = new Date(slotStart.getTime() + safeDuration * 60 * 1000);
         const slotEndWithBuffer = new Date(slotEnd.getTime() + safeBuffer * 60 * 1000);
 
@@ -130,7 +134,7 @@ function buildBookingSlots({
         slots.push({
           starts_at: slotStart.toISOString(),
           ends_at: slotEnd.toISOString(),
-          label: `${pad(slotStart.getUTCHours())}:${pad(slotStart.getUTCMinutes())}`
+          label: `${pad(slotStart.getHours())}:${pad(slotStart.getMinutes())}`
         });
       }
     });

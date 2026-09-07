@@ -7,6 +7,7 @@ services:
     volumes:
       - ./public/uploads:/app/public/uploads
     environment:
+      TZ: ${TZ:-Europe/Prague}
       PORT: 3000
       DATABASE_URL: postgres://postgres:postgres@db:5432/marketplace
       SESSION_SECRET: ${SESSION_SECRET:-change-this-in-production}
@@ -50,6 +51,7 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
+      TZ: ${TZ:-Europe/Prague}
       POSTGRES_DB: marketplace
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}

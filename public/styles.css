@@ -2075,6 +2075,35 @@ body[data-theme="light"] .payment-summary-line {
   font-size: 1.05rem;
 }
 
+.payment-tip-picker {
+  display: grid;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.payment-tip-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.payment-tip-presets .tip-preset {
+  flex: 1 1 auto;
+  min-width: 96px;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+
+.payment-tip-presets .tip-preset.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.payment-tip-picker label {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 .payment-summary-note {
   margin: 0;
   color: var(--muted);

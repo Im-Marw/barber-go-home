@@ -192,6 +192,17 @@
     box.classList.toggle("success", !isError);
   }
 
+  // Aplikace je jednozónová. Zónu uvádíme výslovně, aby uživatel s počítačem
+  // nastaveným na jinou zemi viděl stejný čas jako barber.
+  const APP_TIME_ZONE = "Europe/Prague";
+
+  // Údaj s označením zóny ("...Z" nebo "+02:00") je konkrétní okamžik a musí se
+  // převést. Údaj bez ní ("2026-09-14T09:00") je to, co uživatel právě napsal do
+  // formuláře — ten se bere doslova.
+  function hasTimeZoneDesignator(value) {
+    return /(?:Z|[+-]\d{2}:?\d{2})$/.test(value);
+  }
+
   function formatLocalDateLabel(datePart) {
     const safeDate = new Date(`${datePart}T12:00:00`);
 
@@ -203,6 +214,7 @@
       day: "numeric",
       month: "long",
       year: "numeric",
+      timeZone: APP_TIME_ZONE,
     });
   }
 
@@ -212,16 +224,16 @@
     }
 
     const normalizedValue = String(dateStr).trim();
-    const localMatch = normalizedValue.match(
+    const naiveMatch = normalizedValue.match(
       /^(\d{4}-\d{2}-\d{2})[T\s](\d{2}:\d{2})/,
     );
 
-    if (localMatch) {
-      const [, datePart, timePart] = localMatch;
+    if (naiveMatch && !hasTimeZoneDesignator(normalizedValue)) {
+      const [, datePart, timePart] = naiveMatch;
       return `${formatLocalDateLabel(datePart)} ${timePart}`;
     }
 
-    const date = new Date(dateStr);
+    const date = new Date(normalizedValue);
     if (Number.isNaN(date.getTime())) {
       return String(dateStr);
     }
@@ -232,6 +244,7 @@
       year: "numeric",
       hour: "2-digit",
       minute: "2-digit",
+      timeZone: APP_TIME_ZONE,
     });
   }
 
@@ -1929,6 +1942,7 @@
       day: "numeric",
       month: "long",
       year: "numeric",
+      timeZone: APP_TIME_ZONE,
     });
   }
 

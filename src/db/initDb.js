@@ -1,3 +1,5 @@
+// Zóna se musí přibít jako úplně první, ještě před jakoukoli prací s Date.
+require("../config/timezone");
 const bcrypt = require("bcryptjs");
 const { pool } = require("./index");
 
@@ -203,6 +205,51 @@ async function seedDemoDataIfEmpty() {
   } catch (error) {
     await pool.query("ROLLBACK");
     throw error;
+  }
+}
+
+// Sloupce typu TIMESTAMP nenesou zónu: zapisovaly se v UTC, ale ovladač je četl zpátky
+// jako lokální čas, takže se každý údaj vracel posunutý. TIMESTAMPTZ drží absolutní
+// okamžik a tenhle rozpad odstraňuje. Migrace je idempotentní — už převedené sloupce
+// v information_schema nevyjdou.
+const LOCAL_TIME_COLUMNS = new Set([
+  // Jediný sloupec, do kterého se ukládal surový řetězec z formuláře, tedy pražský
+  // čas. Ostatní držely UTC.
+  "offers.available_at"
+]);
+
+// Tabulku si spravuje connect-pg-simple, do jejího schématu nesaháme.
+const SKIPPED_TIMESTAMP_TABLES = new Set(["user_sessions"]);
+
+async function migrateTimestampsToTimestamptz() {
+  const result = await pool.query(`
+    SELECT table_name, column_name
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND data_type = 'timestamp without time zone'
+    ORDER BY table_name, column_name
+  `);
+
+  let migrated = 0;
+
+  for (const { table_name: table, column_name: column } of result.rows) {
+    if (SKIPPED_TIMESTAMP_TABLES.has(table)) {
+      continue;
+    }
+
+    const sourceZone = LOCAL_TIME_COLUMNS.has(`${table}.${column}`) ? "Europe/Prague" : "UTC";
+
+    await pool.query(`
+      ALTER TABLE "${table}"
+      ALTER COLUMN "${column}" TYPE TIMESTAMPTZ
+      USING "${column}" AT TIME ZONE '${sourceZone}'
+    `);
+
+    migrated += 1;
+  }
+
+  if (migrated > 0) {
+    console.log(`Migrated ${migrated} timestamp columns to TIMESTAMPTZ.`);
   }
 }
 
@@ -716,6 +763,11 @@ async function initDb({ closePool = true } = {}) {
     CREATE UNIQUE INDEX IF NOT EXISTS idx_conversations_request_response
     ON conversations(request_response_id);
   `);
+  await pool.query(`
+    ALTER TABLE bookings
+    ADD COLUMN IF NOT EXISTS tip_amount_cents INTEGER NOT NULL DEFAULT 0;
+  `);
+  await migrateTimestampsToTimestamptz();
   await pool.query(`
     CREATE INDEX IF NOT EXISTS idx_bookings_provider_user_id ON bookings(provider_user_id);
   `);

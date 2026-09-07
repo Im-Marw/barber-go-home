@@ -87,7 +87,17 @@ const {
   saveVerificationDocumentFromDataUrl,
   saveVerificationIntroVideoFromDataUrl
 } = require("../utils/uploads");
-const { isValidIco, isValidPhone, isValidUploadedPhotoPath, normalizePhone } = require("../utils/validation");
+const {
+  OFFER_PRICE_LIMITS,
+  SERVICE_DURATION_LIMITS,
+  SLOT_DURATION_LIMITS,
+  isValidDatabaseId,
+  isValidIco,
+  isValidPhone,
+  isValidUploadedPhotoPath,
+  isWithinRange,
+  normalizePhone
+} = require("../utils/validation");
 const { geocodeCityCoordinates } = require("../utils/geocoding");
 const {
   calculateBookingDepositAmount,
@@ -97,7 +107,7 @@ const {
   getBookingPaymentExpirationMinutes,
   isStripeEnabled
 } = require("../utils/stripe");
-const { buildBookingPaymentBreakdown } = require("../utils/walletPayments");
+const { buildBookingPaymentBreakdown, isValidTipAmount } = require("../utils/walletPayments");
 const {
   sendBookingCreatedNotifications,
   sendBookingPaidNotifications,
@@ -293,11 +303,6 @@ function addMinutes(dateValue, minutes) {
   return new Date(new Date(dateValue).getTime() + (minutes * 60 * 1000));
 }
 
-function getComparableLocalTimestamp(dateValue) {
-  const date = new Date(dateValue);
-  return date.getTime() - (date.getTimezoneOffset() * 60 * 1000);
-}
-
 async function releaseBookingWalletIfNeeded(booking, reason, note) {
   const walletAppliedCents = Number(booking?.wallet_applied_cents || 0);
 
@@ -347,10 +352,11 @@ function parsePriceInput(value) {
   const normalized = raw
     .replace(/\s+/g, "")
     .replace(/,/g, ".")
-    .replace(/k[cč]/gi, "")
-    .replace(/[^0-9.]/g, "");
+    .replace(/k[cč]/gi, "");
 
-  if (!normalized) {
+  // Dřív se tady odmazalo všechno kromě číslic, takže "-500" tiše prošlo jako 500
+  // a "1e5" jako 15. Radši takový vstup odmítneme, než abychom uživateli změnili číslo.
+  if (!/^\d+(\.\d+)?$/.test(normalized)) {
     return {
       price: raw,
       numericPrice: NaN
@@ -383,9 +389,12 @@ function validateAvailableAt(value) {
     };
   }
 
+  // Surový řetězec z formuláře ("2026-09-14T09:00") je bez zóny. Normalizujeme ho
+  // na konkrétní okamžik stejně, jako to dělá rezervace — jinak by v databázi ležely
+  // dvě různé konvence vedle sebe.
   return {
     ok: true,
-    normalized: raw
+    normalized: parsed.toISOString()
   };
 }
 
@@ -470,7 +479,10 @@ router.get("/api/public-market", async (req, res) => {
   } catch (error) {
     console.error("Public market load failed:", error);
 
-    if (isDatabaseUnavailable(error) || process.env.NODE_ENV !== "production") {
+    // Prázdný výsledek vracíme jen když je nedostupná databáze — to je stav, ze kterého
+    // se aplikace sama zotaví. Dřív se tak polykala každá chyba mimo produkci, takže
+    // rozbitý dotaz vypadal jako "nic nenalezeno" a nikdo si ho nevšiml.
+    if (isDatabaseUnavailable(error)) {
       return res.json({
         requests: [],
         offers: [],
@@ -505,6 +517,13 @@ function getViewerFingerprint(req) {
 router.get("/api/offers/:offerId", async (req, res) => {
   try {
     const offerId = Number(req.params.offerId);
+
+    if (!isValidDatabaseId(offerId)) {
+      return res.status(404).json({
+        message: "Nabídka nebyla nalezena."
+      });
+    }
+
     const offer = await findOfferById(offerId);
 
     if (!offer) {
@@ -569,7 +588,7 @@ router.get("/api/offers/:offerId/slots", async (req, res) => {
   const days = Number(req.query.days || 14);
   const fromDate = String(req.query.fromDate || "").trim();
 
-  if (!Number.isInteger(offerId)) {
+  if (!isValidDatabaseId(offerId)) {
     return res.status(400).json({
       message: "Nabídka není platná."
     });
@@ -642,7 +661,7 @@ router.post("/api/requests/:requestId/respond", requireVerifiedUser, async (req,
   const offerId = Number(req.body.offerId);
   const message = (req.body.message || "").trim();
 
-  if (!Number.isInteger(requestId) || !Number.isInteger(offerId)) {
+  if (!isValidDatabaseId(requestId) || !isValidDatabaseId(offerId)) {
     return res.status(400).json({
       message: "Vyber poptávku a nabídku, kterou chceš poslat."
     });
@@ -714,6 +733,13 @@ router.get("/api/provider-details/:providerUserId", async (req, res) => {
     }
 
     const providerUserId = Number(req.params.providerUserId);
+
+    if (!isValidDatabaseId(providerUserId)) {
+      return res.status(404).json({
+        message: "Barber nebyl nalezen."
+      });
+    }
+
 
     if (!Number.isFinite(providerUserId)) {
       return res.status(404).json({
@@ -833,7 +859,7 @@ router.post("/api/offers/:offerId/save", requireVerifiedUser, async (req, res) =
 
   const offerId = Number(req.params.offerId);
 
-  if (!Number.isInteger(offerId)) {
+  if (!isValidDatabaseId(offerId)) {
     return res.status(400).json({
       message: "Nabídka není platná."
     });
@@ -872,7 +898,7 @@ router.delete("/api/offers/:offerId/save", requireVerifiedUser, async (req, res)
 
   const offerId = Number(req.params.offerId);
 
-  if (!Number.isInteger(offerId)) {
+  if (!isValidDatabaseId(offerId)) {
     return res.status(400).json({
       message: "Nabídka není platná."
     });
@@ -903,7 +929,7 @@ router.post("/api/providers/:providerUserId/favorite", requireVerifiedUser, asyn
 
   const providerUserId = Number(req.params.providerUserId);
 
-  if (!Number.isInteger(providerUserId)) {
+  if (!isValidDatabaseId(providerUserId)) {
     return res.status(400).json({
       message: "Barber není platný."
     });
@@ -942,7 +968,7 @@ router.delete("/api/providers/:providerUserId/favorite", requireVerifiedUser, as
 
   const providerUserId = Number(req.params.providerUserId);
 
-  if (!Number.isInteger(providerUserId)) {
+  if (!isValidDatabaseId(providerUserId)) {
     return res.status(400).json({
       message: "Barber není platný."
     });
@@ -982,6 +1008,14 @@ router.put("/api/profile", requireVerifiedUser, async (req, res) => {
   const bufferMinutes = req.body.bufferMinutes === "" ? null : Number(req.body.bufferMinutes);
   const minimumNoticeHours = req.body.minimumNoticeHours === "" ? null : Number(req.body.minimumNoticeHours);
   const acceptsPhoneContact = Boolean(req.body.acceptsPhoneContact);
+
+  // Z délky slotu se počítá detekce kolizí rezervací, nesmyslná hodnota by rozbila
+  // obsazenost kalendáře.
+  if (slotDurationMinutes !== null && !isWithinRange(slotDurationMinutes, SLOT_DURATION_LIMITS)) {
+    return res.status(400).json({
+      message: `Délka slotu musí být mezi ${SLOT_DURATION_LIMITS.min} a ${SLOT_DURATION_LIMITS.max} minutami.`
+    });
+  }
   const acceptsEmailContact = Boolean(req.body.acceptsEmailContact);
   const weeklyAvailability = Array.isArray(req.body.weeklyAvailability) ? req.body.weeklyAvailability : [];
   const blockedRanges = Array.isArray(req.body.blockedRanges) ? req.body.blockedRanges : [];
@@ -1023,7 +1057,7 @@ router.put("/api/profile", requireVerifiedUser, async (req, res) => {
       cancellationPolicy,
       acceptsPhoneContact,
       acceptsEmailContact,
-      slotDurationMinutes: Number.isFinite(slotDurationMinutes) ? slotDurationMinutes : 60,
+      slotDurationMinutes: isWithinRange(slotDurationMinutes, SLOT_DURATION_LIMITS) ? slotDurationMinutes : 60,
       bufferMinutes: Number.isFinite(bufferMinutes) ? bufferMinutes : 0,
       minimumNoticeHours: Number.isFinite(minimumNoticeHours) ? minimumNoticeHours : 2
     });
@@ -1157,6 +1191,14 @@ router.post("/api/requests", requireVerifiedUser, async (req, res) => {
     });
   }
 
+  // Rozpočet je nepovinný, ale když ho klient vyplní, musí to být číslo.
+  // Horní strop nedáváme — je to jeho představa, ne cena služby.
+  if (budget && !Number.isFinite(parsePriceInput(budget).numericPrice)) {
+    return res.status(400).json({
+      message: "Rozpočet musí být kladné číslo v korunách."
+    });
+  }
+
   try {
     const requestItem = await createRequest({
       userId: req.user.id,
@@ -1188,9 +1230,17 @@ router.put("/api/requests/:requestId", requireVerifiedUser, async (req, res) => 
   const description = (req.body.description || "").trim();
   const budget = (req.body.budget || "").trim();
 
-  if (!Number.isInteger(requestId) || !title || !description) {
+  if (!isValidDatabaseId(requestId) || !title || !description) {
     return res.status(400).json({
       message: "Vyplň nadpis i popis poptávky."
+    });
+  }
+
+  // Rozpočet je nepovinný, ale když ho klient vyplní, musí to být číslo.
+  // Horní strop nedáváme — je to jeho představa, ne cena služby.
+  if (budget && !Number.isFinite(parsePriceInput(budget).numericPrice)) {
+    return res.status(400).json({
+      message: "Rozpočet musí být kladné číslo v korunách."
     });
   }
 
@@ -1229,7 +1279,7 @@ router.delete("/api/requests/:requestId", requireVerifiedUser, async (req, res) 
 
   const requestId = Number(req.params.requestId);
 
-  if (!Number.isInteger(requestId)) {
+  if (!isValidDatabaseId(requestId)) {
     return res.status(400).json({
       message: "Poptávka není platná."
     });
@@ -1290,9 +1340,15 @@ router.post("/api/offers", requireVerifiedUser, async (req, res) => {
     });
   }
 
-  if (durationMinutes !== null && (!Number.isFinite(durationMinutes) || durationMinutes < 15)) {
+  if (price && !isWithinRange(numericPrice, OFFER_PRICE_LIMITS)) {
     return res.status(400).json({
-      message: "Délka služby musí být alespoň 15 minut."
+      message: `Cena musí být mezi ${OFFER_PRICE_LIMITS.min} a ${OFFER_PRICE_LIMITS.max} Kč.`
+    });
+  }
+
+  if (durationMinutes !== null && !isWithinRange(durationMinutes, SERVICE_DURATION_LIMITS)) {
+    return res.status(400).json({
+      message: `Délka služby musí být mezi ${SERVICE_DURATION_LIMITS.min} a ${SERVICE_DURATION_LIMITS.max} minutami.`
     });
   }
 
@@ -1375,7 +1431,7 @@ router.put("/api/offers/:offerId", requireVerifiedUser, async (req, res) => {
   const availableAtValidation = validateAvailableAt(availableAt);
   const offerMediaPayload = req.body.media || [];
 
-  if (!Number.isInteger(offerId) || !title || !description) {
+  if (!isValidDatabaseId(offerId) || !title || !description) {
     return res.status(400).json({
       message: "Vyplň nadpis i popis nabídky."
     });
@@ -1387,9 +1443,15 @@ router.put("/api/offers/:offerId", requireVerifiedUser, async (req, res) => {
     });
   }
 
-  if (durationMinutes !== null && (!Number.isFinite(durationMinutes) || durationMinutes < 15)) {
+  if (price && !isWithinRange(numericPrice, OFFER_PRICE_LIMITS)) {
     return res.status(400).json({
-      message: "Délka služby musí být alespoň 15 minut."
+      message: `Cena musí být mezi ${OFFER_PRICE_LIMITS.min} a ${OFFER_PRICE_LIMITS.max} Kč.`
+    });
+  }
+
+  if (durationMinutes !== null && !isWithinRange(durationMinutes, SERVICE_DURATION_LIMITS)) {
+    return res.status(400).json({
+      message: `Délka služby musí být mezi ${SERVICE_DURATION_LIMITS.min} a ${SERVICE_DURATION_LIMITS.max} minutami.`
     });
   }
 
@@ -1466,7 +1528,7 @@ router.delete("/api/offers/:offerId", requireVerifiedUser, async (req, res) => {
 
   const offerId = Number(req.params.offerId);
 
-  if (!Number.isInteger(offerId)) {
+  if (!isValidDatabaseId(offerId)) {
     return res.status(400).json({
       message: "Nabídka není platná."
     });
@@ -1513,13 +1575,13 @@ router.post("/api/reviews", requireVerifiedUser, async (req, res) => {
   const rating = Number(req.body.rating);
   const comment = (req.body.comment || "").trim();
 
-  if (!Number.isInteger(providerUserId) || !Number.isInteger(rating)) {
+  if (!isValidDatabaseId(providerUserId) || !Number.isInteger(rating)) {
     return res.status(400).json({
       message: "Vyplň Barbera a hodnocení."
     });
   }
 
-  if (!Number.isInteger(bookingId)) {
+  if (!isValidDatabaseId(bookingId)) {
     return res.status(400).json({
       message: "Recenzi jde přidat jen ke konkrétní rezervaci."
     });
@@ -1595,7 +1657,7 @@ router.post("/api/bookings", requireVerifiedUser, bookingWriteRateLimit, async (
   const requestedAt = (req.body.requestedAt || "").trim();
   const note = (req.body.note || "").trim();
 
-  if (!Number.isInteger(offerId) || !Number.isInteger(providerUserId) || !requestedAt) {
+  if (!isValidDatabaseId(offerId) || !isValidDatabaseId(providerUserId) || !requestedAt) {
     return res.status(400).json({
       message: "Vyber nabídku a termín rezervace."
     });
@@ -1687,7 +1749,7 @@ router.patch("/api/bookings/:bookingId", requireVerifiedUser, async (req, res) =
   const action = (req.body.action || "").trim();
 
   if (
-    !Number.isInteger(bookingId)
+    !isValidDatabaseId(bookingId)
     || (!["confirmed", "cancelled"].includes(status) && !["provider_completed", "client_completed"].includes(action))
   ) {
     return res.status(400).json({
@@ -1800,7 +1862,7 @@ router.get("/api/bookings/:bookingId/repeat-context", requireVerifiedUser, async
 
   const bookingId = Number(req.params.bookingId);
 
-  if (!Number.isInteger(bookingId)) {
+  if (!isValidDatabaseId(bookingId)) {
     return res.status(400).json({
       message: "Rezervace není platná."
     });
@@ -1846,9 +1908,20 @@ router.post("/api/bookings/:bookingId/checkout-session", requireVerifiedUser, bo
 
   const bookingId = Number(req.params.bookingId);
 
-  if (!Number.isInteger(bookingId)) {
+  if (!isValidDatabaseId(bookingId)) {
     return res.status(400).json({
       message: "Rezervace není platná."
+    });
+  }
+
+  // Dýško je nepovinné; když dorazí, musí to být celé kladné číslo v haléřích.
+  const tipAmountCents = req.body.tipAmountCents === undefined || req.body.tipAmountCents === null || req.body.tipAmountCents === ""
+    ? 0
+    : Number(req.body.tipAmountCents);
+
+  if (!isValidTipAmount(tipAmountCents)) {
+    return res.status(400).json({
+      message: "Dýško musí být celé číslo v haléřích a v rozumné výši."
     });
   }
 
@@ -1880,7 +1953,7 @@ router.post("/api/bookings/:bookingId/checkout-session", requireVerifiedUser, bo
       });
     }
 
-    if (booking.payment_expires_at && getComparableLocalTimestamp(booking.payment_expires_at) < Date.now()) {
+    if (booking.payment_expires_at && new Date(booking.payment_expires_at).getTime() < Date.now()) {
       return res.status(400).json({
         message: "Platební okno už vypršelo. Požádej barbera o novou rezervaci."
       });
@@ -1900,7 +1973,8 @@ router.post("/api/bookings/:bookingId/checkout-session", requireVerifiedUser, bo
     const breakdown = buildBookingPaymentBreakdown({
       bookingAmountCents: booking.deposit_amount_cents,
       walletBalanceCents,
-      alreadyAppliedWalletCents
+      alreadyAppliedWalletCents,
+      tipAmountCents
     });
     let walletToApplyCents = breakdown.walletAppliedCents;
 
@@ -1927,7 +2001,9 @@ router.post("/api/bookings/:bookingId/checkout-session", requireVerifiedUser, bo
     }
 
     const totalAmountCents = breakdown.totalAmountCents;
-    const remainingAmountCents = Math.max(0, totalAmountCents - walletToApplyCents);
+    // Wallet kryje jen službu, dýško se k doplatku vždycky přičítá.
+    const serviceRemainderCents = Math.max(0, totalAmountCents - walletToApplyCents);
+    const remainingAmountCents = serviceRemainderCents + tipAmountCents;
 
     if (remainingAmountCents === 0 && totalAmountCents > 0) {
       const paidBooking = await markBookingPaidByWallet({
@@ -1965,7 +2041,10 @@ router.post("/api/bookings/:bookingId/checkout-session", requireVerifiedUser, bo
         const isReusable = existing
           && existing.status === "open"
           && Number(existing.amount_total || 0) === remainingAmountCents
-          && Number(existing.metadata?.walletAppliedCents || 0) === walletToApplyCents;
+          && Number(existing.metadata?.walletAppliedCents || 0) === walletToApplyCents
+          // Změna dýška musí vždycky znamenat novou session, jinak by klient
+          // zaplatil částku z předchozího pokusu.
+          && Number(existing.metadata?.tipAmountCents || 0) === tipAmountCents;
 
         if (isReusable) {
           return res.json({
@@ -1975,6 +2054,7 @@ router.post("/api/bookings/:bookingId/checkout-session", requireVerifiedUser, bo
             paymentRequired: true,
             checkoutUrl: existing.url || "",
             walletAppliedCents: walletToApplyCents,
+            tipAmountCents,
             remainingAmountCents,
             publishableKey: process.env.STRIPE_PUBLISHABLE_KEY || ""
           });
@@ -1998,6 +2078,7 @@ router.post("/api/bookings/:bookingId/checkout-session", requireVerifiedUser, bo
       },
       offer,
       amountCents: remainingAmountCents,
+      tipAmountCents,
       customerEmail: req.user.email
     });
 
@@ -2010,6 +2091,7 @@ router.post("/api/bookings/:bookingId/checkout-session", requireVerifiedUser, bo
       clientUserId: req.user.id,
       paymentStatus: "requires_payment",
       depositAmountCents: totalAmountCents,
+      tipAmountCents,
       walletAppliedCents: walletToApplyCents,
       stripeCheckoutSessionId: checkoutSession.sessionId,
       stripePaymentIntentId: checkoutSession.paymentIntentId,
@@ -2024,6 +2106,7 @@ router.post("/api/bookings/:bookingId/checkout-session", requireVerifiedUser, bo
       paymentRequired: true,
       checkoutUrl: checkoutSession.checkoutUrl,
       walletAppliedCents: walletToApplyCents,
+      tipAmountCents,
       remainingAmountCents,
       publishableKey: process.env.STRIPE_PUBLISHABLE_KEY || ""
     });
@@ -2062,7 +2145,7 @@ router.get("/api/bookings/:bookingId/payment-summary", requireVerifiedUser, asyn
 
   const bookingId = Number(req.params.bookingId);
 
-  if (!Number.isInteger(bookingId)) {
+  if (!isValidDatabaseId(bookingId)) {
     return res.status(400).json({
       message: "Rezervace není platná."
     });
@@ -2094,7 +2177,7 @@ router.get("/api/bookings/:bookingId/payment-summary", requireVerifiedUser, asyn
       });
     }
 
-    if (booking.payment_expires_at && getComparableLocalTimestamp(booking.payment_expires_at) < Date.now()) {
+    if (booking.payment_expires_at && new Date(booking.payment_expires_at).getTime() < Date.now()) {
       return res.status(400).json({
         message: "Platební okno už vypršelo. Požádej barbera o novou rezervaci."
       });
@@ -2105,7 +2188,8 @@ router.get("/api/bookings/:bookingId/payment-summary", requireVerifiedUser, asyn
     const breakdown = buildBookingPaymentBreakdown({
       bookingAmountCents: booking.deposit_amount_cents,
       walletBalanceCents,
-      alreadyAppliedWalletCents: booking.wallet_applied_cents
+      alreadyAppliedWalletCents: booking.wallet_applied_cents,
+      tipAmountCents: booking.tip_amount_cents
     });
 
     return res.json({
@@ -2121,6 +2205,9 @@ router.get("/api/bookings/:bookingId/payment-summary", requireVerifiedUser, asyn
         totalAmountCents: breakdown.totalAmountCents,
         walletAppliedCents: breakdown.walletAppliedCents,
         remainingAmountCents: breakdown.remainingAmountCents,
+        tipAmountCents: breakdown.tipAmountCents,
+        serviceRemainderCents: breakdown.serviceRemainderCents,
+        grandTotalCents: breakdown.grandTotalCents,
         isFullyCoveredByWallet: breakdown.isFullyCoveredByWallet,
         hasReservedWalletAmount: Number(booking.wallet_applied_cents || 0) > 0
       }
@@ -2135,7 +2222,7 @@ router.get("/api/bookings/:bookingId/payment-summary", requireVerifiedUser, asyn
 router.get("/api/bookings/:bookingId/calendar.ics", requireVerifiedUser, async (req, res) => {
   const bookingId = Number(req.params.bookingId);
 
-  if (!Number.isInteger(bookingId)) {
+  if (!isValidDatabaseId(bookingId)) {
     return res.status(400).json({
       message: "Rezervace není platná."
     });
@@ -2191,7 +2278,7 @@ router.post("/api/bookings/:bookingId/report-issue", requireVerifiedUser, bookin
   const bookingId = Number(req.params.bookingId);
   const details = String(req.body.details || "").trim();
 
-  if (!Number.isInteger(bookingId) || !details) {
+  if (!isValidDatabaseId(bookingId) || !details) {
     return res.status(400).json({
       message: "Doplň stručný popis problému."
     });
@@ -2235,8 +2322,8 @@ router.get("/api/conversations", requireVerifiedUser, async (req, res) => {
 router.post("/api/conversations", requireVerifiedUser, conversationWriteRateLimit, async (req, res) => {
   const bookingId = Number(req.body.bookingId);
   const responseId = Number(req.body.responseId);
-  const hasBooking = Number.isInteger(bookingId);
-  const hasResponse = Number.isInteger(responseId);
+  const hasBooking = isValidDatabaseId(bookingId);
+  const hasResponse = isValidDatabaseId(responseId);
 
   // Chat se váže buď na rezervaci, nebo na odpověď na poptávku — nikdy na obojí.
   if (hasBooking === hasResponse) {

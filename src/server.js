@@ -1,3 +1,5 @@
+// Zóna se musí přibít jako úplně první, ještě před jakoukoli prací s Date.
+require("./config/timezone");
 const express = require("express");
 const path = require("path");
 const session = require("express-session");

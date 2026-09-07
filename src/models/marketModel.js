@@ -68,6 +68,20 @@ function enrichOfferWithBarberRanking(offer) {
   };
 }
 
+// Přijímá jen "YYYY-MM-DD" nebo plný datum-čas. Cokoli jiného vrací null, aby se
+// do dotazu nedostal řetězec, na kterém Postgres spadne.
+function parseFilterDate(value) {
+  const raw = String(value ?? "").trim();
+
+  if (!raw || !/^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2})?)?/.test(raw)) {
+    return null;
+  }
+
+  const parsed = new Date(raw);
+
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
 function buildOfferFilters(filters = {}, startIndex = 1) {
   const where = [];
   const values = [];
@@ -116,9 +130,14 @@ function buildOfferFilters(filters = {}, startIndex = 1) {
     index += 1;
   }
 
-  if (filters.availableDate) {
+  // Hodnota chodí přímo z query stringu. Nesmyslný vstup dřív shodil celý výpis
+  // marketplace, protože chybu vyhodila až databáze — proto se filtruje tady
+  // a neplatné datum se prostě ignoruje.
+  const availableFrom = parseFilterDate(filters.availableDate);
+
+  if (availableFrom) {
     where.push(`offers.available_at IS NOT NULL AND offers.available_at >= $${index}`);
-    values.push(filters.availableDate);
+    values.push(availableFrom.toISOString());
     index += 1;
   }
 
@@ -949,6 +968,7 @@ async function updateBookingPaymentSession({
   clientUserId,
   paymentStatus,
   depositAmountCents,
+  tipAmountCents = undefined,
   walletAppliedCents = undefined,
   stripeCheckoutSessionId,
   stripePaymentIntentId,
@@ -964,7 +984,8 @@ async function updateBookingPaymentSession({
           stripe_checkout_session_id = $4,
           stripe_payment_intent_id = $5,
           payment_required_at = COALESCE($6, payment_required_at),
-          payment_expires_at = COALESCE($7, payment_expires_at)
+          payment_expires_at = COALESCE($7, payment_expires_at),
+          tip_amount_cents = COALESCE($10, tip_amount_cents)
       WHERE id = $8
         AND client_user_id = $9
       RETURNING *
@@ -978,7 +999,8 @@ async function updateBookingPaymentSession({
       paymentRequiredAt === undefined ? null : paymentRequiredAt,
       paymentExpiresAt === undefined ? null : paymentExpiresAt,
       bookingId,
-      clientUserId
+      clientUserId,
+      tipAmountCents === undefined ? null : tipAmountCents
     ]
   );
 

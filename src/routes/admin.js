@@ -1,5 +1,6 @@
 const express = require("express");
 const { requireAdmin } = require("../middleware/auth");
+const { isValidDatabaseId } = require("../utils/validation");
 const {
   creditClientWallet,
   listWalletTransactionsByBookingId,
@@ -20,7 +21,7 @@ const { createAdminAuditLog } = require("../models/adminAuditModel");
 const router = express.Router();
 
 function buildAdminBookingTimeline(booking, walletTransactions = []) {
-  const amountCents = Number(booking?.deposit_amount_cents || 0);
+  const amountCents = Number(booking?.deposit_amount_cents || 0) + Number(booking?.tip_amount_cents || 0);
   const walletAppliedCents = Number(booking?.wallet_applied_cents || 0);
   const refundAmountCents = Number(booking?.refund_amount_cents || 0);
   const timeline = [];
@@ -140,7 +141,7 @@ router.get("/api/admin/payments", requireAdmin, async (req, res) => {
 router.get("/api/admin/bookings/:bookingId/timeline", requireAdmin, async (req, res) => {
   const bookingId = Number(req.params.bookingId);
 
-  if (!Number.isInteger(bookingId)) {
+  if (!isValidDatabaseId(bookingId)) {
     return res.status(400).json({
       message: "Rezervace není platná."
     });
@@ -185,7 +186,7 @@ router.post("/api/admin/bookings/:bookingId/refund", requireAdmin, async (req, r
   const mode = String(req.body.mode || "").trim();
   const refundReason = String(req.body.refundReason || "").trim();
 
-  if (!Number.isInteger(bookingId) || !["card", "wallet"].includes(mode) || !refundReason) {
+  if (!isValidDatabaseId(bookingId) || !["card", "wallet"].includes(mode) || !refundReason) {
     return res.status(400).json({
       message: "Refund potřebuje platný režim i důvod."
     });
@@ -204,9 +205,12 @@ router.post("/api/admin/bookings/:bookingId/refund", requireAdmin, async (req, r
     }
 
     // Klient mohl část zaplatit walletem — na kartu se dá vrátit jen to, co na ní
-    // opravdu bylo strženo, zbytek musí zpátky do walletu.
-    const totalAmountCents = Math.max(0, Number(booking.deposit_amount_cents || 0));
-    const walletPaidCents = Math.min(totalAmountCents, Math.max(0, Number(booking.wallet_applied_cents || 0)));
+    // opravdu bylo strženo, zbytek musí zpátky do walletu. Dýško šlo vždycky kartou,
+    // takže se vrací spolu se službou.
+    const serviceAmountCents = Math.max(0, Number(booking.deposit_amount_cents || 0));
+    const tipAmountCents = Math.max(0, Number(booking.tip_amount_cents || 0));
+    const totalAmountCents = serviceAmountCents + tipAmountCents;
+    const walletPaidCents = Math.min(serviceAmountCents, Math.max(0, Number(booking.wallet_applied_cents || 0)));
     const cardPaidCents = Math.max(0, totalAmountCents - walletPaidCents);
 
     if (totalAmountCents <= 0) {
@@ -293,6 +297,8 @@ router.post("/api/admin/bookings/:bookingId/refund", requireAdmin, async (req, r
         amountCents: totalAmountCents,
         cardRefundedCents: mode === "card" ? cardPaidCents : 0,
         walletCreditedCents: mode === "card" ? walletPaidCents : totalAmountCents,
+        serviceAmountCents,
+        tipAmountCents,
         clientUserId: booking.client_user_id,
         providerUserId: booking.provider_user_id
       }
@@ -335,7 +341,7 @@ router.patch("/api/admin/provider-verifications/:userId", requireAdmin, async (r
   const status = String(req.body.status || "").trim();
   const rejectionReason = String(req.body.rejectionReason || "").trim();
 
-  if (!Number.isInteger(userId) || !["approved", "rejected"].includes(status)) {
+  if (!isValidDatabaseId(userId) || !["approved", "rejected"].includes(status)) {
     return res.status(400).json({
       message: "Neplatná změna stavu ověření."
     });

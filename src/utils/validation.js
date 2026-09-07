@@ -114,7 +114,35 @@ function normalizeOptionalNumber(value) {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+// Meze pro číselné vstupy. Držíme je na jednom místě, ať se formuláře, routy
+// i chybové hlášky nemůžou rozejít.
+const OFFER_PRICE_LIMITS = { min: 0, max: 2000 };
+const SERVICE_DURATION_LIMITS = { min: 15, max: 120 };
+const SLOT_DURATION_LIMITS = { min: 15, max: 480 };
+
+function isWithinRange(value, { min, max }) {
+  const number = Number(value);
+
+  return Number.isFinite(number) && number >= min && number <= max;
+}
+
+// Postgres INTEGER končí na 2147483647. Číslo nad tím projde přes Number.isInteger,
+// ale dotaz na něm spadne chybou, ze které uživatel vyčte jen "chyba serveru".
+const MAX_DATABASE_ID = 2147483647;
+
+function isValidDatabaseId(value) {
+  const id = Number(value);
+
+  return Number.isInteger(id) && id > 0 && id <= MAX_DATABASE_ID;
+}
+
 module.exports = {
+  OFFER_PRICE_LIMITS,
+  SERVICE_DURATION_LIMITS,
+  SLOT_DURATION_LIMITS,
+  isWithinRange,
+  MAX_DATABASE_ID,
+  isValidDatabaseId,
   isValidEmail,
   isValidChatImageDataUrl,
   isValidIco,

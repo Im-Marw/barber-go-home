@@ -4,68 +4,56 @@ const assert = require("node:assert/strict");
 const { MIN_STRIPE_CHARGE_CENTS, buildBookingPaymentBreakdown } = require("../src/utils/walletPayments");
 
 test("buildBookingPaymentBreakdown supports no wallet coverage", () => {
-  assert.deepEqual(
-    buildBookingPaymentBreakdown({
-      bookingAmountCents: 49900,
-      walletBalanceCents: 0
-    }),
-    {
-      totalAmountCents: 49900,
-      walletAppliedCents: 0,
-      remainingAmountCents: 49900,
-      isFullyCoveredByWallet: false,
-      isChargeable: true
-    }
-  );
+  const breakdown = buildBookingPaymentBreakdown({
+    bookingAmountCents: 49900,
+    walletBalanceCents: 0
+  });
+
+  assert.equal(breakdown.totalAmountCents, 49900);
+  assert.equal(breakdown.walletAppliedCents, 0);
+  assert.equal(breakdown.remainingAmountCents, 49900);
+  assert.equal(breakdown.isFullyCoveredByWallet, false);
+  assert.equal(breakdown.isChargeable, true);
 });
 
 test("buildBookingPaymentBreakdown supports partial wallet coverage", () => {
-  assert.deepEqual(
-    buildBookingPaymentBreakdown({
-      bookingAmountCents: 49900,
-      walletBalanceCents: 20000
-    }),
-    {
-      totalAmountCents: 49900,
-      walletAppliedCents: 20000,
-      remainingAmountCents: 29900,
-      isFullyCoveredByWallet: false,
-      isChargeable: true
-    }
-  );
+  const breakdown = buildBookingPaymentBreakdown({
+    bookingAmountCents: 49900,
+    walletBalanceCents: 20000
+  });
+
+  assert.equal(breakdown.totalAmountCents, 49900);
+  assert.equal(breakdown.walletAppliedCents, 20000);
+  assert.equal(breakdown.remainingAmountCents, 29900);
+  assert.equal(breakdown.isFullyCoveredByWallet, false);
+  assert.equal(breakdown.isChargeable, true);
 });
 
 test("buildBookingPaymentBreakdown supports full wallet coverage", () => {
-  assert.deepEqual(
-    buildBookingPaymentBreakdown({
-      bookingAmountCents: 49900,
-      walletBalanceCents: 80000
-    }),
-    {
-      totalAmountCents: 49900,
-      walletAppliedCents: 49900,
-      remainingAmountCents: 0,
-      isFullyCoveredByWallet: true,
-      isChargeable: true
-    }
-  );
+  const breakdown = buildBookingPaymentBreakdown({
+    bookingAmountCents: 49900,
+    walletBalanceCents: 80000
+  });
+
+  assert.equal(breakdown.totalAmountCents, 49900);
+  assert.equal(breakdown.walletAppliedCents, 49900);
+  assert.equal(breakdown.remainingAmountCents, 0);
+  assert.equal(breakdown.isFullyCoveredByWallet, true);
+  assert.equal(breakdown.isChargeable, true);
 });
 
 test("buildBookingPaymentBreakdown preserves already reserved wallet amount", () => {
-  assert.deepEqual(
-    buildBookingPaymentBreakdown({
-      bookingAmountCents: 49900,
-      walletBalanceCents: 0,
-      alreadyAppliedWalletCents: 20000
-    }),
-    {
-      totalAmountCents: 49900,
-      walletAppliedCents: 20000,
-      remainingAmountCents: 29900,
-      isFullyCoveredByWallet: false,
-      isChargeable: true
-    }
-  );
+  const breakdown = buildBookingPaymentBreakdown({
+    bookingAmountCents: 49900,
+    walletBalanceCents: 0,
+    alreadyAppliedWalletCents: 20000
+  });
+
+  assert.equal(breakdown.totalAmountCents, 49900);
+  assert.equal(breakdown.walletAppliedCents, 20000);
+  assert.equal(breakdown.remainingAmountCents, 29900);
+  assert.equal(breakdown.isFullyCoveredByWallet, false);
+  assert.equal(breakdown.isChargeable, true);
 });
 
 test("buildBookingPaymentBreakdown keeps the Stripe remainder above the gateway minimum", () => {
